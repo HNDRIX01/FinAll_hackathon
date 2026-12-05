@@ -245,5 +245,5 @@ function Sources() {
 }
 
 export default function SourcesPage() {
-  return <Shell role="merchant" active="/merchant/sources">{() => <Sources />}</Shell>;
+  return <Shell role="merchant" active="/merchant/profile">{() => <Sources />}</Shell>;
 }

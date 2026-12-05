@@ -60,3 +60,33 @@ def test_alembic_migration_matches_models(tmp_path, monkeypatch):
     cfg.set_main_option("sqlalchemy.url", url)
     command.upgrade(cfg, "head")
     command.check(cfg)  # raises if models and migrations diverge
+
+
+def test_alembic_phase2_upgrade_preserves_existing_phase1_data(tmp_path):
+    """Regression: SQLite batch mode rebuilds referenced tables (institutions, users); with real rows
+    present, enforced foreign keys used to abort 0001 -> 0002 half-way. Data must survive intact."""
+    import sqlite3
+
+    from alembic import command
+    from alembic.config import Config
+
+    db_file = tmp_path / "mig_data.db"
+    cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    cfg.set_main_option("script_location", str(Path(__file__).resolve().parents[1] / "alembic"))
+    cfg.set_main_option("sqlalchemy.url", f"sqlite:///{db_file.as_posix()}")
+    command.upgrade(cfg, "0001")
+    con = sqlite3.connect(db_file)
+    con.execute("INSERT INTO institutions (id, name, kind, simulated, created_at) "
+                "VALUES (1, 'Inst', 'bank', 1, '2026-01-01')")
+    con.execute("INSERT INTO users (id, email, password_hash, role, display_name, institution_id, created_at) "
+                "VALUES (1, 'i@x.test', 'h', 'institution', 'Inst user', 1, '2026-01-01')")
+    con.commit()
+    con.close()
+    command.upgrade(cfg, "head")
+    command.check(cfg)
+    con = sqlite3.connect(db_file)
+    assert con.execute("SELECT name, verified FROM institutions").fetchall() == [("Inst", 1)]
+    assert con.execute("SELECT institution_id, sponsor_id FROM users").fetchall() == [(1, None)]
+    assert not con.execute("SELECT name FROM sqlite_master WHERE name LIKE '_alembic_tmp%'").fetchall()
+    assert con.execute("PRAGMA foreign_key_check").fetchall() == []
+    con.close()

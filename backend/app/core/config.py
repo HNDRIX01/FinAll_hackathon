@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-2.5-flash"
     gemini_timeout_seconds: int = 60
     gemini_max_retries: int = 2
+    # Phase 2 mission recommendations: "deterministic" (default, no network) or "gemini"
+    # (validated server-side; deterministic fallback when the key is missing or output is invalid).
+    recommendation_provider: str = "deterministic"
 
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 

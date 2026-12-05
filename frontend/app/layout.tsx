@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Inclusion — financial passport (synthetic demo)",
-  description: "Recover the past. Recognize the present. Build the future. Phase 1 synthetic demo.",
+  title: "Inclusion — everyday finance (synthetic demo)",
+  description: "Pay, save and grow: simulated wallet, savings, missions and a consent-based financial passport. Phase 2 synthetic demo.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

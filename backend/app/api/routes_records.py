@@ -55,7 +55,15 @@ def transactions(
     limit: int = Query(100, ge=1, le=1000), offset: int = Query(0, ge=0),
     actor: Actor = Depends(require_merchant), db: Session = Depends(get_db),
 ) -> dict:
-    q = select(CanonicalEvent).where(CanonicalEvent.merchant_id == actor.merchant_id)
+    return query_transactions(db, actor.merchant_id, state=state, kind=kind, source_kind=source_kind,
+                              date_from=date_from, date_to=date_to, limit=limit, offset=offset)
+
+
+def query_transactions(db: Session, merchant_id: int, *, state: str | None = None, kind: str | None = None,
+                       source_kind: str | None = None, date_from: date | None = None, date_to: date | None = None,
+                       limit: int = 100, offset: int = 0) -> dict:
+    """Shared by the owner's own history and the case-bound analyst drill-down."""
+    q = select(CanonicalEvent).where(CanonicalEvent.merchant_id == merchant_id)
     if state:
         q = q.where(CanonicalEvent.canonical_state == state)
     if kind:
@@ -197,8 +205,12 @@ def put_coverage(body: CoverageIn, actor: Actor = Depends(require_merchant), db:
 
 @router.get("/profile/coverage")
 def get_coverage(actor: Actor = Depends(require_merchant), db: Session = Depends(get_db)) -> dict:
-    m = db.get(Merchant, actor.merchant_id)
-    cov = db.scalars(select(CoveragePeriod).where(CoveragePeriod.merchant_id == m.id)
+    return coverage_for(db, actor.merchant_id)
+
+
+def coverage_for(db: Session, merchant_id: int) -> dict:
+    m = db.get(Merchant, merchant_id)
+    cov =db.scalars(select(CoveragePeriod).where(CoveragePeriod.merchant_id == m.id)
                      .order_by(CoveragePeriod.level, CoveragePeriod.scope)).all()
     rec = db.scalars(select(RecurringObligation).where(RecurringObligation.merchant_id == m.id)).all()
     return {

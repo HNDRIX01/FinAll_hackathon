@@ -30,6 +30,13 @@ def run_migrations_offline() -> None:
 def run_migrations_online() -> None:
     engine = make_engine(_url())
     with engine.connect() as connection:
+        if connection.dialect.name == "sqlite":
+            # SQLite batch mode rebuilds a table (copy -> drop -> rename). With data present, the app's
+            # enforced foreign keys would refuse to drop a referenced table (e.g. institutions), so they
+            # are disabled for the migration connection only; the application keeps them on. Must run
+            # before the migration transaction begins (the pragma is ignored inside a transaction).
+            connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
+            connection.commit()  # end SQLAlchemy's autobegun transaction so Alembic owns its own
         context.configure(connection=connection, target_metadata=target_metadata,
                           render_as_batch=connection.dialect.name == "sqlite")
         with context.begin_transaction():

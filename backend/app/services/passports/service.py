@@ -122,11 +122,13 @@ def grant_state(grant: ShareGrant, now: datetime | None = None) -> str:
 
 
 def create_grant(db: Session, *, actor_user_id: int, merchant_id: int, snapshot_id: int, institution_id: int,
-                 purpose: str, expires_at: datetime) -> ShareGrant:
+                 purpose: str, expires_at: datetime, scope: str | None = None) -> ShareGrant:
     snap = get_own_snapshot(db, merchant_id, snapshot_id)
     inst = db.get(Institution, institution_id)
     if inst is None:
         raise NotFound("Institution not found")
+    if not inst.verified:
+        raise Forbidden("Only verified partners can receive assessments", code="partner_not_verified")
     now = utcnow()
     if expires_at <= now:
         raise ValidationFailed("expires_at must be in the future")
@@ -136,11 +138,13 @@ def create_grant(db: Session, *, actor_user_id: int, merchant_id: int, snapshot_
         raise ValidationFailed("purpose is required")
     grant = ShareGrant(merchant_id=merchant_id, institution_id=inst.id, snapshot_id=snap.id, purpose=purpose.strip(),
                        expires_at=expires_at, created_by_user_id=actor_user_id)
+    if scope:  # Phase 2: allowlisted scope items; legacy grants keep the full-snapshot scope value
+        grant.scope = scope
     db.add(grant)
     db.flush()
     audit(db, actor_user_id=actor_user_id, action="share.granted", entity_type="share_grant", entity_id=grant.id,
           merchant_id=merchant_id, meta={"institution_id": inst.id, "snapshot_id": snap.id,
-                                         "expires_at": expires_at.isoformat()})
+                                         "expires_at": expires_at.isoformat(), "scope": grant.scope})
     return grant
 
 

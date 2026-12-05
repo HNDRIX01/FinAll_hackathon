@@ -231,7 +231,7 @@ function ManualEntry() {
 
 export default function TransactionsPage() {
   return (
-    <Shell role="merchant" active="/merchant/transactions">
+    <Shell role="merchant" active="/merchant/profile">
       {() => (
         <div className="flex flex-col gap-4">
           <History />

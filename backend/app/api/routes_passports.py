@@ -14,12 +14,14 @@ from sqlalchemy.orm import Session
 
 from app.api.base import InModel
 from app.api.serializers import grant_out, snapshot_summary
+from app.core.audit import audit
 from app.core.database import get_db
 from app.core.deps import Actor, require_institution, require_merchant
 from app.core.errors import DomainError
 from app.core.money import format_tnd
 from app.core.time import today, utcnow
 from app.models import AssessmentSnapshot, Institution, Merchant, ShareGrant
+from app.services.access import reports
 from app.services.ingestion.importer import default_window
 from app.services.passports import service
 
@@ -66,13 +68,17 @@ class ShareIn(InModel):
     institution_id: int
     purpose: str = Field(min_length=3, max_length=300)
     expires_in_days: int = Field(30, ge=1, le=service.MAX_GRANT_DAYS)
+    # Phase 2: what the partner may see (score, evidence_confidence, history_summary, obligations).
+    # Omitted = all items, the Phase 1 behaviour.
+    scope_items: list[str] | None = None
 
 
 @router.post("/assessments/{snapshot_id}/shares", status_code=201)
 def share(snapshot_id: int, body: ShareIn, actor: Actor = Depends(require_merchant), db: Session = Depends(get_db)):
     g = service.create_grant(db, actor_user_id=actor.id, merchant_id=actor.merchant_id, snapshot_id=snapshot_id,
                              institution_id=body.institution_id, purpose=body.purpose,
-                             expires_at=utcnow() + timedelta(days=body.expires_in_days))
+                             expires_at=utcnow() + timedelta(days=body.expires_in_days),
+                             scope=reports.encode_scope(body.scope_items) if body.scope_items is not None else None)
     db.commit()
     return grant_out(g, db.get(Institution, g.institution_id).name)
 
@@ -94,7 +100,7 @@ def revoke_share(grant_id: int, actor: Actor = Depends(require_merchant), db: Se
 
 @router.get("/institutions")
 def institutions(actor: Actor = Depends(require_merchant), db: Session = Depends(get_db)) -> list[dict]:
-    return [{"id": i.id, "name": i.name, "kind": i.kind, "simulated": i.simulated}
+    return [{"id": i.id, "name": i.name, "kind": i.kind, "simulated": i.simulated, "verified": i.verified}
             for i in db.scalars(select(Institution).order_by(Institution.name)).all()]
 
 
@@ -108,7 +114,7 @@ def institution_passports(actor: Actor = Depends(require_institution), db: Sessi
         state = service.grant_state(g)
         item = {"grant": grant_out(g), "state": state, "merchant_ref": m.public_ref}
         if state == "active":
-            item["snapshot"] = snapshot_summary(snap)
+            item["snapshot"] = reports.summary_fields(snap, g)
             item["merchant_display_name"] = m.display_name
         out.append(item)
     return out
@@ -124,24 +130,27 @@ def institution_passport(snapshot_id: int, actor: Actor = Depends(require_instit
         db.commit()  # persist the access-denied audit entry
         raise
     db.commit()
-    return {**snapshot_summary(snap), "payload": snap.payload, "grant": grant_out(grant),
-            "notice": "Authorized snapshot for the stated purpose. Revocation stops future access; "
-                      "the institution keeps its own financing decision."}
+    # Phase 2: a consent-scoped partner report, never the raw snapshot payload.
+    report = reports.build(snap, grant)
+    return {**reports.summary_fields(snap, grant), "report": report, "grant": grant_out(grant),
+            "notice": report["notice"]}
 
 
 @router.get("/institution/passports/{snapshot_id}/report.html", response_class=HTMLResponse)
 def institution_report(snapshot_id: int, actor: Actor = Depends(require_institution), db: Session = Depends(get_db)):
     try:
-        snap, _ = service.institution_view(db, actor_user_id=actor.id, institution_id=actor.institution_id,
-                                           snapshot_id=snapshot_id)
+        snap, grant = service.institution_view(db, actor_user_id=actor.id, institution_id=actor.institution_id,
+                                               snapshot_id=snapshot_id)
     except DomainError:
         db.commit()
         raise
+    audit(db, actor_user_id=actor.id, action="institution.report_exported", entity_type="assessment_snapshot",
+          entity_id=snap.id, merchant_id=snap.merchant_id, meta={"grant_id": grant.id})
     db.commit()
-    return HTMLResponse(render_report(snap))
+    return HTMLResponse(reports.render_html(reports.build(snap, grant)))
 
 
-# ------------------------------------------------------------------ printable report
+# ------------------------------------------------------------------ printable report (owner's own detailed report)
 def render_report(snap: AssessmentSnapshot) -> str:
     p = snap.payload
     a = p["analytics"]

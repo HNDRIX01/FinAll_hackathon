@@ -1,6 +1,6 @@
 # Initial coding-agent prompt — paste into your coding agent
 
-> **Historical.** This was the original kickoff prompt. Phase 1 has since been implemented; the current state, decisions and next steps are in PROGRESS.md and SKILLS.md section 11. For new work, read those first instead of "starting from scratch".
+> **Historical and superseded.** This was the original Phase 1 kickoff prompt. Phase 1 has since been implemented. Its "Phase 1 only", "stop after Phase 1" and "do not implement rewards" instructions no longer apply: **Phase 2 is active** — the current execution directive is [PHASE_2_PROMPT.md](PHASE_2_PROMPT.md) and the active specification is [PHASE_2.md](PHASE_2.md). Current state, decisions and next steps are in PROGRESS.md and SKILLS.md sections 11–12. The Phase 1 financial, evidence and security invariants described below remain binding.
 
 You are the senior full-stack engineer and technical partner for our FinALL hackathon project, BASMA. We are building an independent financial inclusion platform for Tunisia. This is not a feature exclusive to BIAT, Kashy or Finlogik. They may become customers or partners, but design for multiple financial institutions.
 

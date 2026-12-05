@@ -126,3 +126,40 @@ export function Stat({ label, value, sub }: { label: string; value: ReactNode; s
     </div>
   );
 }
+
+/** Accessible progress bar (missions, savings). Shows the numbers as text too. */
+export function Progress({ value, max, label, tone = "emerald" }: { value: number; max: number; label: string; tone?: "emerald" | "blue" | "amber" }) {
+  const pctDone = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
+  const bar = { emerald: "bg-emerald-600", blue: "bg-blue-600", amber: "bg-amber-500" }[tone];
+  return (
+    <div>
+      <div className="mb-1 flex justify-between text-xs text-slate-600"><span>{label}</span><span>{value} / {max}</span></div>
+      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}
+        className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+        <div className={`h-full ${bar}`} style={{ width: `${pctDone}%` }} />
+      </div>
+    </div>
+  );
+}
+
+/** Plain-language status for missions and rewards. */
+export const MISSION_STATE: Record<string, { label: string; tone: Tone }> = {
+  available: { label: "Available", tone: "gray" },
+  enrolled: { label: "Joined", tone: "blue" },
+  in_progress: { label: "In progress", tone: "blue" },
+  completed: { label: "Completed", tone: "green" },
+  reward_pending: { label: "Reward pending", tone: "amber" },
+  issued: { label: "Reward paid", tone: "green" },
+  reversed: { label: "Reward taken back", tone: "red" },
+  expired: { label: "Period ended", tone: "gray" },
+  paused: { label: "Paused", tone: "gray" },
+  pending: { label: "On hold", tone: "amber" },
+  unfunded: { label: "Not funded", tone: "gray" },
+  blocked: { label: "Paused", tone: "red" },
+  reversal_due: { label: "To be returned", tone: "red" },
+};
+
+export function StatusPill({ state }: { state: string }) {
+  const s = MISSION_STATE[state] ?? { label: state.replaceAll("_", " "), tone: "gray" as Tone };
+  return <Badge tone={s.tone}>{s.label}</Badge>;
+}

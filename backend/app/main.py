@@ -6,16 +6,27 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import routes_auth, routes_ingest, routes_passports, routes_records
+from app.api import (
+    routes_access,
+    routes_admin,
+    routes_auth,
+    routes_ingest,
+    routes_missions,
+    routes_passports,
+    routes_records,
+    routes_savings,
+    routes_wallet,
+)
 from app.core.config import get_settings
 from app.core.errors import DomainError
 
 settings = get_settings()
 app = FastAPI(
-    title="Inclusion API (working name; formerly BASMA) — Phase 1 synthetic demo",
-    version="0.1.0",
-    description="Historical financial reconstruction, evidence confidence, complementary score and "
-                "permissioned financial passport. Synthetic data only; not a credit decision system.",
+    title="Inclusion API (working name; formerly BASMA) — Phase 2 synthetic demo",
+    version="0.2.0",
+    description="Everyday simulated payments, savings, missions and rewards on top of the Phase 1 historical "
+                "reconstruction, evidence confidence, complementary score and consent-scoped partner reports. "
+                "Synthetic data only; no real money; not a credit decision system.",
 )
 app.add_middleware(
     CORSMiddleware,
@@ -37,3 +48,8 @@ app.include_router(routes_auth.router, prefix=API, tags=["auth"])
 app.include_router(routes_ingest.router, prefix=API, tags=["ingestion"])
 app.include_router(routes_records.router, prefix=API, tags=["records"])
 app.include_router(routes_passports.router, prefix=API, tags=["passports"])
+app.include_router(routes_wallet.router, prefix=API, tags=["wallet"])
+app.include_router(routes_savings.router, prefix=API, tags=["savings"])
+app.include_router(routes_missions.router, prefix=API, tags=["missions"])
+app.include_router(routes_access.router, prefix=API, tags=["access"])
+app.include_router(routes_admin.router, prefix=API, tags=["admin"])

@@ -70,3 +70,26 @@ def require_merchant_or_reviewer(actor: Actor = Depends(get_actor)) -> Actor:
     if actor.role not in ("merchant", "reviewer"):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Merchant or reviewer account required")
     return actor
+
+
+# ------------------------------------------------------------------ Phase 2 roles
+def require_analyst(actor: Actor = Depends(get_actor)) -> Actor:
+    """Financial analyst/admin. The role alone does not open applicant data: each applicant-level
+    endpoint additionally requires an active, purpose-bound access case."""
+    if actor.role != "analyst":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Financial analyst account required")
+    return actor
+
+
+def require_sponsor(actor: Actor = Depends(get_actor)) -> Actor:
+    """Campaign manager bound to one sponsor. Never grants access to financial assessments."""
+    if actor.role != "sponsor" or actor.user.sponsor_id is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Sponsor campaign manager account required")
+    return actor
+
+
+def require_demo_admin(actor: Actor = Depends(get_actor)) -> Actor:
+    """Demo operator for the demo clock and scenario actions (demo mode only)."""
+    if actor.role != "demo_admin":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Demo operator account required")
+    return actor

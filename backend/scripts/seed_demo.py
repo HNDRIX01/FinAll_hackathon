@@ -1,7 +1,9 @@
 """Seed SYNTHETIC demo data.
 
-    python scripts/seed_demo.py            # base seed (merchant A starts empty)
-    python scripts/seed_demo.py --golden   # base seed + run the full golden path for merchant A
+    python scripts/seed_demo.py            # Phase 1 base seed + Phase 2 seed (merchant A history starts empty)
+    python scripts/seed_demo.py --golden   # both seeds + run the full golden path for merchant A
+
+Both seeds are idempotent and non-destructive: re-running only adds what is missing.
 
 Run `alembic upgrade head` first (or use --create-all for a throwaway SQLite DB)."""
 
@@ -16,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.core.database import Base, SessionLocal, engine  # noqa: E402
 from app.services.seed import seed_base  # noqa: E402
+from app.services.seed_phase2 import seed_phase2  # noqa: E402
 
 
 def main() -> None:
@@ -30,7 +33,9 @@ def main() -> None:
     with SessionLocal() as db:
         result = seed_base(db)
         db.commit()
-    print(json.dumps(result))
+        phase2 = seed_phase2(db)
+        db.commit()
+    print(json.dumps({"phase1": result, "phase2": phase2}))
     if args.golden:
         from scripts.golden_path import run_golden_path
 

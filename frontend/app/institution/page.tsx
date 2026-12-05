@@ -1,70 +1,117 @@
 "use client";
 
+// Partner portal: request a named applicant's assessment for a stated purpose, then read ONLY the
+// consented, scoped report while access is active. There is no applicant directory to browse.
+
 import { useState } from "react";
-import { AnalyticsView } from "@/components/Assessment";
+import { PartnerReportView, type PartnerReport } from "@/components/PartnerReport";
 import { Shell } from "@/components/Shell";
-import { Badge, Button, Card, ErrorBox, Notice, useApi } from "@/components/ui";
-import { api, openReport, type Grant, type Snapshot, type SnapshotSummary } from "@/lib/api";
-import { STATUS_LABELS } from "@/lib/format";
+import { Badge, Button, Card, ErrorBox, Field, Notice, inputCls, useApi } from "@/components/ui";
+import { api, openReport, type AccessRequest, type Grant, type ScopeItem } from "@/lib/api";
 
-type Item = { grant: Grant; state: string; merchant_ref: string; snapshot?: SnapshotSummary; merchant_display_name?: string };
-type Detail = Snapshot & { grant: Grant; notice: string };
+type PartnerMe = { id: number; name: string; kind: string; verified: boolean; scope_items: ScopeItem[]; max_duration_days: number };
+type SharedItem = { grant: Grant & { scope: string }; state: string; merchant_ref: string; snapshot?: { id: number; version: number }; merchant_display_name?: string };
 
-function Portal() {
-  const { data, error, reload } = useApi<Item[]>("/institution/passports");
-  const [detail, setDetail] = useState<Detail | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-
-  async function open(snapshotId: number) {
-    setErr(null);
+function RequestForm({ me, onCreated }: { me: PartnerMe; onCreated: () => void }) {
+  const [ref, setRef] = useState("MRC-A-1001");
+  const [purpose, setPurpose] = useState("Working-capital microloan pre-assessment");
+  const [scope, setScope] = useState<string[]>(me.scope_items.map((s) => s.item));
+  const [days, setDays] = useState("30");
+  const [error, setError] = useState<string | null>(null);
+  async function submit() {
+    setError(null);
     try {
-      setDetail(await api<Detail>(`/institution/passports/${snapshotId}`));
-    } catch (e) {
-      setDetail(null);
-      setErr((e as Error).message);
-      reload();
-    }
+      await api("/institution/access-requests", { method: "POST", json: { merchant_ref: ref, purpose, scope_items: scope, duration_days: Number(days) } });
+      onCreated();
+    } catch (e) { setError((e as Error).message); }
   }
   return (
+    <Card title="Request an applicant's assessment">
+      {!me.verified && <Notice tone="red">Your institution is not verified in this demo: requests are refused.</Notice>}
+      <div className="flex flex-col gap-3">
+        <Field label="Applicant reference" hint="Exact reference given to you by the applicant (no directory search)">
+          <input className={`${inputCls} font-mono`} value={ref} onChange={(e) => setRef(e.target.value)} />
+        </Field>
+        <Field label="Financing purpose"><input className={inputCls} value={purpose} onChange={(e) => setPurpose(e.target.value)} /></Field>
+        <fieldset className="flex flex-col gap-1 text-sm">
+          <legend className="font-medium text-slate-700">Scope requested</legend>
+          {me.scope_items.map((s) => (
+            <label key={s.item} className="flex items-center gap-2">
+              <input type="checkbox" checked={scope.includes(s.item)} onChange={(e) => setScope(e.target.checked ? [...scope, s.item] : scope.filter((x) => x !== s.item))} />
+              {s.label}
+            </label>
+          ))}
+        </fieldset>
+        <Field label={`Access duration (days, max ${me.max_duration_days})`}><input className={`${inputCls} w-24`} value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, ""))} /></Field>
+        <ErrorBox error={error} />
+        <Button disabled={!ref || purpose.trim().length < 10 || scope.length === 0 || !Number(days)} onClick={submit}>Send request</Button>
+      </div>
+    </Card>
+  );
+}
+
+function Portal() {
+  const me = useApi<PartnerMe>("/institution/me");
+  const reqs = useApi<AccessRequest[]>("/institution/access-requests");
+  const shared = useApi<SharedItem[]>("/institution/passports");
+  const [report, setReport] = useState<{ title: string; r: PartnerReport; html: string } | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function openRequest(r: AccessRequest) {
+    setErr(null);
+    try {
+      const out = await api<{ report: PartnerReport }>(`/institution/access-requests/${r.id}/report`);
+      setReport({ title: `Request #${r.id}`, r: out.report, html: `/institution/access-requests/${r.id}/report.html` });
+    } catch (e) { setReport(null); setErr((e as Error).message); reqs.reload(); }
+  }
+  async function openShared(snapshotId: number) {
+    setErr(null);
+    try {
+      const out = await api<{ report: PartnerReport }>(`/institution/passports/${snapshotId}`);
+      setReport({ title: `Shared snapshot ${snapshotId}`, r: out.report, html: `/institution/passports/${snapshotId}/report.html` });
+    } catch (e) { setReport(null); setErr((e as Error).message); shared.reload(); }
+  }
+
+  return (
     <div className="flex flex-col gap-4">
-      <Card title="Passports shared with your institution" actions={<Button variant="secondary" onClick={reload}>Refresh</Button>}>
-        <Notice tone="gray">You only see snapshots a merchant explicitly shared with you, for the stated purpose, until expiry or revocation. Every access is audited. The score is supplementary: your institution keeps its own financing decision.</Notice>
-        <ErrorBox error={error ?? err} />
-        <table className="mt-3 w-full text-sm">
-          <thead className="text-left text-xs text-slate-500"><tr><th className="py-1">Merchant</th><th>Purpose</th><th>Expires</th><th>Grant</th><th>Assessment</th><th /></tr></thead>
-          <tbody>
-            {(data ?? []).map((it) => (
-              <tr key={it.grant.id} className="border-t border-slate-100">
-                <td className="py-1">{it.merchant_display_name ?? <span className="text-slate-500">hidden</span>}<div className="font-mono text-xs text-slate-500">{it.merchant_ref}</div></td>
-                <td className="text-xs">{it.grant.purpose}</td>
-                <td className="text-xs">{it.grant.expires_at.slice(0, 10)}</td>
-                <td><Badge tone={it.state === "active" ? "green" : "gray"}>{it.state}</Badge></td>
-                <td className="text-xs">{it.snapshot ? `v${it.snapshot.version} · ${STATUS_LABELS[it.snapshot.score_status] ?? it.snapshot.score_status} · score ${it.snapshot.score ?? "—"}` : "access ended"}</td>
-                <td>{it.state === "active" && <Button variant="secondary" onClick={() => open(it.grant.snapshot_id)}>View</Button>}</td>
-              </tr>
+      <Notice tone="gray">Reports are available only after the applicant explicitly approves, only for the approved items and only until expiry or revocation. Every read and export is audited. Your institution keeps its own financing decision.</Notice>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {me.data && <RequestForm me={me.data} onCreated={reqs.reload} />}
+        <Card title="My requests" actions={<Button variant="secondary" onClick={() => { reqs.reload(); shared.reload(); }}>Refresh</Button>}>
+          <ErrorBox error={reqs.error ?? err} />
+          <ul className="flex flex-col gap-2 text-sm">
+            {(reqs.data ?? []).map((r) => (
+              <li key={r.id} className="rounded border border-slate-200 p-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono">{r.applicant_ref}</span>
+                  <Badge tone={r.status === "approved" ? "green" : r.status === "pending" ? "amber" : "gray"}>{r.status}</Badge>
+                </div>
+                <p className="text-xs text-slate-600">{r.purpose} · requested {r.scope.map((s) => s.item).join(", ")}</p>
+                {r.approved_scope && <p className="text-xs text-slate-600">Approved: {r.approved_scope.map((s) => s.item).join(", ")}</p>}
+                {r.report_available && <div className="mt-1"><Button variant="secondary" onClick={() => openRequest(r)}>Open report</Button></div>}
+              </li>
             ))}
-          </tbody>
-        </table>
-        {data?.length === 0 && <p className="mt-2 text-sm text-slate-500">No passport has been shared with you.</p>}
-      </Card>
-      {detail && (
-        <Card title={`${detail.payload.merchant?.display_name} (${detail.payload.merchant?.merchant_ref}) · snapshot v${detail.version}`}
-          actions={<Button variant="secondary" onClick={() => openReport(`/institution/passports/${detail.id}/report.html`).catch((e: Error) => setErr(e.message))}>Printable report</Button>}>
-          <Notice tone="blue">{detail.notice}</Notice>
-          <p className="mt-2 font-mono text-xs text-slate-500">SHA-256 {detail.payload_sha256} · generated {detail.generated_at} · sector {detail.payload.merchant?.sector}</p>
-          {detail.payload.labels?.contains_simulated_data && <div className="mt-2"><Notice tone="amber">{detail.payload.labels.simulated_sources}</Notice></div>}
-          <div className="mt-3"><AnalyticsView a={detail.payload.analytics} /></div>
-          <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <Card title="Open review flags">
-              <ul className="text-sm">
-                {(detail.payload.review_status?.open_flags ?? []).map((f: { id: number; rule_code: string; severity: string; explanation: string }) => <li key={f.id}>{f.rule_code} ({f.severity}): {f.explanation}</li>)}
-                {(detail.payload.review_status?.open_flags ?? []).length === 0 && <li className="text-slate-500">None</li>}
+            {reqs.data?.length === 0 && <li className="text-slate-500">No requests yet.</li>}
+          </ul>
+          {(shared.data ?? []).length > 0 && (
+            <>
+              <h3 className="mt-4 text-sm font-semibold">Shared on the applicant&apos;s own initiative</h3>
+              <ul className="mt-1 flex flex-col gap-1 text-sm">
+                {(shared.data ?? []).map((s) => (
+                  <li key={s.grant.id} className="flex items-center justify-between gap-2">
+                    <span>{s.merchant_display_name ?? s.merchant_ref} · {s.grant.purpose}</span>
+                    <span className="flex items-center gap-2"><Badge tone={s.state === "active" ? "green" : "gray"}>{s.state}</Badge>
+                      {s.state === "active" && <Button variant="secondary" onClick={() => openShared(s.grant.snapshot_id)}>View</Button>}</span>
+                  </li>
+                ))}
               </ul>
-            </Card>
-            <Card title="Limitations">
-              <ul className="list-disc pl-5 text-sm">{(detail.payload.limitations ?? []).map((l: string) => <li key={l}>{l}</li>)}</ul>
-            </Card>
-          </div>
+            </>
+          )}
+        </Card>
+      </div>
+      {report && (
+        <Card title={report.title} actions={<Button variant="secondary" onClick={() => openReport(report.html).catch((e: Error) => setErr(e.message))}>Printable report</Button>}>
+          <PartnerReportView r={report.r} />
         </Card>
       )}
     </div>

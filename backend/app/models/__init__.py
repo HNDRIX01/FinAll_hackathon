@@ -1,3 +1,4 @@
+from app.models.access import AccessRequest, AnalystAccessCase  # noqa: F401
 from app.models.identity import (  # noqa: F401
     AuditEvent,
     Consent,
@@ -22,3 +23,14 @@ from app.models.ledger import (  # noqa: F401
     PaymentAllocation,
 )
 from app.models.review import AssessmentSnapshot, ReviewFlag, ShareGrant  # noqa: F401
+from app.models.rewards import (  # noqa: F401
+    Campaign,
+    LessonCompletion,
+    MissionEvent,
+    MissionTemplate,
+    RewardLedger,
+    Sponsor,
+    UserMission,
+)
+from app.models.savings import SavingsGoal, SavingsMovement, SavingsPeriod  # noqa: F401
+from app.models.wallet import DemoClock, WalletAccount, WalletTransfer  # noqa: F401

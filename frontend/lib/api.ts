@@ -73,6 +73,17 @@ export async function login(email: string, password: string) {
   return out;
 }
 
+/** POST with a fresh Idempotency-Key (wallet, savings, demo scenarios). Pass a stable key to retry safely. */
+export async function postIdem<T = unknown>(path: string, json: unknown, key?: string): Promise<T> {
+  return api<T>(path, { method: "POST", json, headers: { "Idempotency-Key": key ?? crypto.randomUUID() } });
+}
+
+export type Role = "merchant" | "institution" | "reviewer" | "analyst" | "sponsor" | "demo_admin";
+export const ROLE_HOME: Record<Role, string> = {
+  merchant: "/merchant", institution: "/institution", reviewer: "/reviewer", analyst: "/analyst",
+  sponsor: "/sponsor", demo_admin: "/demo",
+};
+
 export async function uploadFile(file: File, sourceKind: string) {
   const form = new FormData();
   form.append("file", file);
@@ -100,7 +111,7 @@ export function downloadJson(name: string, data: unknown) {
 export type Me = {
   id: number;
   email: string;
-  role: "merchant" | "institution" | "reviewer";
+  role: Role;
   display_name: string;
   merchant?: { id: number; public_ref: string; display_name: string; sector: string; is_seasonal: boolean; simulated: boolean };
   institution?: { id: number; name: string; kind: string; simulated: boolean };
@@ -257,4 +268,85 @@ export type Grant = {
   expires_at: string;
   revoked_at: string | null;
   state: "active" | "expired" | "revoked";
+};
+
+// ---------------------------------------------------------------- Phase 2 types (SIMULATED wallet, savings, missions, access)
+export type PartyRef = { display_name: string; public_id: string; category_label: string };
+export type Receipt = {
+  id: number; transaction_id: string; kind: string; status: string; direction: "in" | "out" | null; amount_millimes: number;
+  sender: PartyRef; recipient: PartyRef; counterparty_name: string; classification: string; classification_label: string;
+  reference: string | null; note: string | null; timestamp: string; date: string; reversed_amount_millimes: number;
+  reverses_transfer_id: number | null; simulated: boolean; label: string;
+};
+export type RewardEntry = {
+  id: number; kind: "points" | "cash"; points: number | null; cash_millimes: number | null; status: string; title: string;
+  reason: string | null; created_at: string; issued_at: string | null; release_at: string | null; reversed_at: string | null;
+};
+export type MissionProgress = {
+  code: string; title: string; counted: boolean; reason: string; progress: number; target: number; status: string;
+  rewards: RewardEntry[];
+};
+export type Level = { level: string; level_floor: number; next_level: string | null; points_to_next_level: number | null };
+export type Wallet = Level & {
+  account: { id: number; public_id: string; display_name: string; category: string };
+  spendable_millimes: number; savings_millimes: number; total_assets_millimes: number; pending_rewards_millimes: number;
+  reward_reversal_due_millimes: number; points: number; recent: Receipt[]; demo_date: string; label: string;
+};
+export type Recipient = { id: number; public_id: string; display_name: string; category: string; category_label: string; kind: string };
+export type SendResult = { receipt: Receipt; replayed: boolean; mission_progress: MissionProgress[]; spendable_millimes: number };
+export type Enrollment = {
+  id: number; code: string; status: string; progress: number; target: number; period_key: string; enrolled_at: string;
+  deadline: string | null; completed_at: string | null; distinct_days: number | null; next_step: string;
+};
+export type Mission = {
+  code: string; version: number; title: string; description: string; category: string; terms: string; period: string;
+  automatic: boolean; joinable: boolean; reward: { points: number; cash_millimes: number; cash_hold_hours: number };
+  window_days: number | null; sponsor_campaign: string | null; funded: boolean; state: string; current: Enrollment | null;
+  active_enrollments: Enrollment[]; completed_count: number; href: string;
+};
+export type MissionsOut = Level & { missions: Mission[]; future_missions: string[]; points: number; note: string };
+export type Recommendation = {
+  template_code: string; title: string; reason: string; suggested_amount_millimes: number | null;
+  duration_months: number | null; priority: number; affordability_check_required: boolean; uncertainty: string | null;
+};
+export type RewardSummary = Level & {
+  points: number; cash_issued_millimes: number; cash_pending_millimes: number; unfunded_count: number;
+  reward_reversal_due_millimes: number; badges: { code: string; title: string; earned: boolean }[]; note: string;
+};
+export type GoalPeriod = {
+  index: number; start: string; end: string; net_own_millimes: number; closing_principal_millimes: number;
+  paused: boolean; qualified: boolean; milestone: number | null; match_millimes: number; explanation: string;
+};
+export type Goal = {
+  id: number; purpose: string; status: string; monthly_target_millimes: number; duration_months: number; start_date: string;
+  balance_millimes: number; planned_total_millimes: number; qualifying_months: number; current_streak: number;
+  current_period: { index: number; start: string; ends: string; net_saved_millimes: number; remaining_to_target_millimes: number };
+  milestones: { months: number; bonus_millimes: number; reached: boolean }[]; next_milestone_months: number | null;
+  sponsor_match: { enabled: boolean; matched_total_millimes: number; high_water_millimes: number; cap_millimes: number };
+  periods: GoalPeriod[]; movements: { kind: string; amount_millimes: number; date: string; balance_after_millimes: number }[];
+  policy: string;
+};
+export type ProgressSummary = {
+  status: string; headline: string; explanation: string;
+  indicators: { key: string; label: string; value_text: string; level: "not_started" | "growing" | "good" }[];
+  next_step: { action: string; title: string; detail: string; href: string };
+  notices: string[]; detailed_report_href: string; disclaimer: string;
+};
+export type ScopeItem = { item: string; label: string };
+export type AccessRequest = {
+  id: number; status: string; purpose: string; scope: ScopeItem[]; approved_scope: ScopeItem[] | null; duration_days: number;
+  created_at: string; respond_by: string; decided_at: string | null; access_expires_at: string | null;
+  institution: { id: number; name: string; kind: string; verified: boolean; simulated: boolean };
+  applicant_ref: string; revocation_note: string; decision_note?: string | null; report_available?: boolean;
+  applicant_display_name?: string;
+};
+export type AnalystCase = {
+  id: number; merchant_ref: string; display_name: string; sector: string; purpose_code: string; purpose_label: string;
+  justification: string; opened_at: string; expires_at: string; closed_at: string | null; state: string;
+};
+export type Campaign = {
+  id: number; code: string; name: string; description: string; status: string; starts_at: string; ends_at: string;
+  budget_cash_millimes: number; reserved_cash_millimes: number; issued_cash_millimes: number; released_cash_millimes: number;
+  remaining_cash_millimes: number; points_budget: number; points_issued: number; points_reversed: number;
+  target_audience: string; live: boolean;
 };

@@ -7,18 +7,25 @@ import { Badge, Button, Card, ErrorBox, Field, Notice, inputCls, useApi } from "
 import { api, downloadJson, openReport, type Grant, type Snapshot, type SnapshotSummary } from "@/lib/api";
 import { STATUS_LABELS } from "@/lib/format";
 
-type Institution = { id: number; name: string; kind: string; simulated: boolean };
+type Institution = { id: number; name: string; kind: string; simulated: boolean; verified: boolean };
+const SCOPES = [
+  { item: "score", label: "Complementary score with its explanation" },
+  { item: "evidence_confidence", label: "Evidence reliability and verified coverage" },
+  { item: "history_summary", label: "Monthly income and expense history" },
+  { item: "obligations", label: "Bills and supplier obligations (totals only)" },
+];
 
 function ShareForm({ snapshot, onShared }: { snapshot: SnapshotSummary; onShared: () => void }) {
   const insts = useApi<Institution[]>("/institutions");
   const [institution, setInstitution] = useState("");
   const [purpose, setPurpose] = useState("Working-capital financing application");
   const [days, setDays] = useState("30");
+  const [scope, setScope] = useState<string[]>(SCOPES.map((s) => s.item));
   const [error, setError] = useState<string | null>(null);
   async function share() {
     setError(null);
     try {
-      await api(`/assessments/${snapshot.id}/shares`, { method: "POST", json: { institution_id: Number(institution), purpose, expires_in_days: Number(days) } });
+      await api(`/assessments/${snapshot.id}/shares`, { method: "POST", json: { institution_id: Number(institution), purpose, expires_in_days: Number(days), scope_items: scope } });
       onShared();
     } catch (e) {
       setError((e as Error).message);
@@ -30,14 +37,23 @@ function ShareForm({ snapshot, onShared }: { snapshot: SnapshotSummary; onShared
         <Field label="Institution">
           <select className={inputCls} value={institution} onChange={(e) => setInstitution(e.target.value)}>
             <option value="">choose…</option>
-            {(insts.data ?? []).map((i) => <option key={i.id} value={i.id}>{i.name} ({i.kind}{i.simulated ? ", synthetic" : ""})</option>)}
+            {(insts.data ?? []).map((i) => <option key={i.id} value={i.id} disabled={!i.verified}>{i.name} ({i.kind}{i.simulated ? ", synthetic" : ""}{i.verified ? "" : ", not verified"})</option>)}
           </select>
         </Field>
         <Field label="Purpose"><input className={`${inputCls} w-64`} value={purpose} onChange={(e) => setPurpose(e.target.value)} /></Field>
         <Field label="Expires in (days, max 180)"><input className={`${inputCls} w-20`} value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, ""))} /></Field>
-        <Button disabled={!institution || purpose.trim().length < 3 || !days} onClick={share}>Share snapshot v{snapshot.version}</Button>
+        <Button disabled={!institution || purpose.trim().length < 3 || !days || scope.length === 0} onClick={share}>Share snapshot v{snapshot.version}</Button>
       </div>
-      <p className="text-xs text-slate-500">Only this immutable snapshot is shared, for this purpose, until expiry or revocation. Original documents are never shared.</p>
+      <fieldset className="flex flex-wrap gap-3 text-sm">
+        <legend className="text-xs text-slate-600">What the partner may see</legend>
+        {SCOPES.map((s) => (
+          <label key={s.item} className="flex items-center gap-1">
+            <input type="checkbox" checked={scope.includes(s.item)} onChange={(e) => setScope(e.target.checked ? [...scope, s.item] : scope.filter((x) => x !== s.item))} />
+            {s.label}
+          </label>
+        ))}
+      </fieldset>
+      <p className="text-xs text-slate-500">Only the ticked parts of this immutable snapshot are shared, for this purpose, until expiry or revocation. Original documents and internal review details are never shared. Revoking stops future access but cannot recall copies already downloaded.</p>
       <ErrorBox error={error ?? insts.error} />
     </div>
   );
@@ -138,5 +154,5 @@ function Passport() {
 }
 
 export default function PassportPage() {
-  return <Shell role="merchant" active="/merchant/passport">{() => <Passport />}</Shell>;
+  return <Shell role="merchant" active="/merchant/progress">{() => <Passport />}</Shell>;
 }

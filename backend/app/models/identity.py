@@ -16,6 +16,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
 )
+from sqlalchemy import true as sa_true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -48,6 +49,8 @@ class Institution(Base):
     name: Mapped[str] = mapped_column(String(120), unique=True)
     kind: Mapped[str] = mapped_column(String(40))  # bank, microfinance, fintech, leasing
     simulated: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Phase 2: only verified (mock-verified in the demo) partners may request assessments.
+    verified: Mapped[bool] = mapped_column(Boolean, default=True, server_default=sa_true())
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
@@ -57,10 +60,13 @@ class User(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     email: Mapped[str] = mapped_column(String(160), unique=True)
     password_hash: Mapped[str] = mapped_column(String(200))
-    role: Mapped[str] = mapped_column(String(20))  # merchant, institution, reviewer
+    # merchant (the ordinary user; internal name kept), institution, reviewer,
+    # analyst (financial analyst/admin), sponsor (campaign manager), demo_admin (demo operator)
+    role: Mapped[str] = mapped_column(String(20))
     display_name: Mapped[str] = mapped_column(String(120))
     merchant_id: Mapped[int | None] = mapped_column(ForeignKey("merchants.id"), nullable=True)
     institution_id: Mapped[int | None] = mapped_column(ForeignKey("institutions.id"), nullable=True)
+    sponsor_id: Mapped[int | None] = mapped_column(ForeignKey("sponsors.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
