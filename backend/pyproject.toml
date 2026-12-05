@@ -1,0 +1,38 @@
+[project]
+name = "inclusion-backend"
+version = "0.1.0"
+description = "Inclusion (working name, formerly BASMA) Phase 1 backend — synthetic demo"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.165.2",
+    "uvicorn[standard]==0.55.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "SQLAlchemy==2.1.10",
+    "alembic==1.20.1",
+    "python-multipart==0.0.34",
+    "PyJWT==2.15.1",
+    "openpyxl==3.1.5",
+    "google-genai==3.7.0",
+    "pillow==13.0.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "httpx==0.29.0", "ruff==0.17.6"]
+postgres = ["psycopg[binary]>=3.2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live_gemini: calls the real Gemini API (needs GEMINI_API_KEY and RUN_GEMINI_LIVE=1)"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008"]
+
+[tool.ruff.lint.isort]
+# The local migrations folder is also named "alembic"; keep the library classified as third-party.
+known-third-party = ["alembic"]

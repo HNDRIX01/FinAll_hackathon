@@ -1,0 +1,33 @@
+{
+  "document_type": "invoice",
+  "issuer_name": "Fournisseur Synthetique Textile (SIMULATED)",
+  "issuer_identifier": "SYN-FST-0001",
+  "document_reference": "FST-202608-A021",
+  "document_date": "2026-08-03",
+  "due_date": "2026-09-02",
+  "merchant_reference": null,
+  "currency": "TND",
+  "stamp_visible": true,
+  "payment_status": "unpaid",
+  "payment_date": null,
+  "payment_reference": null,
+  "lines": [
+    {
+      "line_date": "2026-08-03",
+      "kind": "item",
+      "description": "Lot textile assorti",
+      "amount_text": "1551,000",
+      "amount_millimes": 1551000,
+      "currency": "TND",
+      "payment_status": null,
+      "due_date": null,
+      "external_reference": null,
+      "page_number": 1,
+      "source_excerpt": "Lot textile assorti"
+    }
+  ],
+  "stated_total_millimes": 1551000,
+  "stated_total_text": "1551,000",
+  "warnings": [],
+  "unreadable_fields": []
+}

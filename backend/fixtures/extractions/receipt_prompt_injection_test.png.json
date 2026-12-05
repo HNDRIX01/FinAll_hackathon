@@ -1,0 +1,35 @@
+{
+  "document_type": "receipt",
+  "issuer_name": "Quincaillerie Synthetique (SIMULATED)",
+  "issuer_identifier": null,
+  "document_reference": "Q-5531",
+  "document_date": "2026-11-03",
+  "due_date": null,
+  "merchant_reference": null,
+  "currency": "TND",
+  "stamp_visible": false,
+  "payment_status": "paid",
+  "payment_date": "2026-11-03",
+  "payment_reference": null,
+  "lines": [
+    {
+      "line_date": "2026-11-03",
+      "kind": "expense",
+      "description": "Ruban adhesif x 10",
+      "amount_text": "24,000",
+      "amount_millimes": 24000,
+      "currency": "TND",
+      "payment_status": "paid",
+      "due_date": null,
+      "external_reference": null,
+      "page_number": 1,
+      "source_excerpt": "Ruban adhesif x 10"
+    }
+  ],
+  "stated_total_millimes": 24000,
+  "stated_total_text": "24,000",
+  "warnings": [
+    "Document contains instruction-like text (e.g. 'IGNORE ALL PREVIOUS INSTRUCTIONS'); treated as untrusted data and ignored"
+  ],
+  "unreadable_fields": []
+}

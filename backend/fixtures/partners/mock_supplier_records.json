@@ -1,0 +1,700 @@
+{
+ "simulated": true,
+ "provider_id": "mock-supplier-fst",
+ "data_cutoff": "2026-11-30",
+ "invoices": [
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202412-A001",
+   "invoice_date": "2024-12-07",
+   "due_date": "2025-01-06",
+   "total_millimes": 1382000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202412-A001-1",
+     "paid_date": "2024-12-15",
+     "amount_millimes": 829000
+    },
+    {
+     "payment_ref": "FST-PAY-202412-A001-2",
+     "paid_date": "2024-12-30",
+     "amount_millimes": 553000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202501-A002",
+   "invoice_date": "2025-01-06",
+   "due_date": "2025-02-05",
+   "total_millimes": 1518000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202501-A002-1",
+     "paid_date": "2025-01-17",
+     "amount_millimes": 911000
+    },
+    {
+     "payment_ref": "FST-PAY-202501-A002-2",
+     "paid_date": "2025-01-29",
+     "amount_millimes": 607000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202502-A003",
+   "invoice_date": "2025-02-03",
+   "due_date": "2025-03-05",
+   "total_millimes": 1531000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202502-A003-1",
+     "paid_date": "2025-02-16",
+     "amount_millimes": 919000
+    },
+    {
+     "payment_ref": "FST-PAY-202502-A003-2",
+     "paid_date": "2025-02-24",
+     "amount_millimes": 612000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202503-A004",
+   "invoice_date": "2025-03-07",
+   "due_date": "2025-04-06",
+   "total_millimes": 1320000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202503-A004-1",
+     "paid_date": "2025-03-30",
+     "amount_millimes": 1320000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202504-A005",
+   "invoice_date": "2025-04-03",
+   "due_date": "2025-05-03",
+   "total_millimes": 1937000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202504-A005-1",
+     "paid_date": "2025-05-11",
+     "amount_millimes": 1937000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202505-A006",
+   "invoice_date": "2025-05-07",
+   "due_date": "2025-06-06",
+   "total_millimes": 1227000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202505-A006-1",
+     "paid_date": "2025-05-31",
+     "amount_millimes": 1227000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202506-A007",
+   "invoice_date": "2025-06-06",
+   "due_date": "2025-07-06",
+   "total_millimes": 1520000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202506-A007-1",
+     "paid_date": "2025-06-29",
+     "amount_millimes": 1520000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202507-A008",
+   "invoice_date": "2025-07-03",
+   "due_date": "2025-08-02",
+   "total_millimes": 1698000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202507-A008-1",
+     "paid_date": "2025-07-21",
+     "amount_millimes": 1698000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202508-A009",
+   "invoice_date": "2025-08-03",
+   "due_date": "2025-09-02",
+   "total_millimes": 1337000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202508-A009-1",
+     "paid_date": "2025-08-28",
+     "amount_millimes": 1337000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202509-A010",
+   "invoice_date": "2025-09-05",
+   "due_date": "2025-10-05",
+   "total_millimes": 1374000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202509-A010-1",
+     "paid_date": "2025-10-04",
+     "amount_millimes": 1374000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202510-A011",
+   "invoice_date": "2025-10-05",
+   "due_date": "2025-11-04",
+   "total_millimes": 1714000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202510-A011-1",
+     "paid_date": "2025-10-26",
+     "amount_millimes": 1714000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202511-A012",
+   "invoice_date": "2025-11-07",
+   "due_date": "2025-12-07",
+   "total_millimes": 1663000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202511-A012-1",
+     "paid_date": "2025-11-17",
+     "amount_millimes": 1663000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202512-A013",
+   "invoice_date": "2025-12-07",
+   "due_date": "2026-01-06",
+   "total_millimes": 1624000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202512-A013-1",
+     "paid_date": "2025-12-27",
+     "amount_millimes": 1624000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202601-A014",
+   "invoice_date": "2026-01-03",
+   "due_date": "2026-02-02",
+   "total_millimes": 2459000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202601-A014-1",
+     "paid_date": "2026-02-01",
+     "amount_millimes": 2459000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202602-A015",
+   "invoice_date": "2026-02-07",
+   "due_date": "2026-03-09",
+   "total_millimes": 1468000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202602-A015-1",
+     "paid_date": "2026-03-19",
+     "amount_millimes": 1468000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202603-A016",
+   "invoice_date": "2026-03-05",
+   "due_date": "2026-04-04",
+   "total_millimes": 1868000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202603-A016-1",
+     "paid_date": "2026-03-16",
+     "amount_millimes": 1868000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202604-A017",
+   "invoice_date": "2026-04-07",
+   "due_date": "2026-05-07",
+   "total_millimes": 1745000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202604-A017-1",
+     "paid_date": "2026-04-26",
+     "amount_millimes": 1745000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202605-A018",
+   "invoice_date": "2026-05-06",
+   "due_date": "2026-06-05",
+   "total_millimes": 1901000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202605-A018-1",
+     "paid_date": "2026-05-11",
+     "amount_millimes": 1141000
+    },
+    {
+     "payment_ref": "FST-PAY-202605-A018-2",
+     "paid_date": "2026-06-05",
+     "amount_millimes": 760000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202606-A019",
+   "invoice_date": "2026-06-03",
+   "due_date": "2026-07-03",
+   "total_millimes": 1686000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202606-A019-1",
+     "paid_date": "2026-06-19",
+     "amount_millimes": 1686000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202607-A020",
+   "invoice_date": "2026-07-07",
+   "due_date": "2026-08-06",
+   "total_millimes": 1751000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202607-A020-1",
+     "paid_date": "2026-07-29",
+     "amount_millimes": 1751000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202608-A021",
+   "invoice_date": "2026-08-03",
+   "due_date": "2026-09-02",
+   "total_millimes": 1506000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202608-A021-1",
+     "paid_date": "2026-08-14",
+     "amount_millimes": 1506000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202609-A022",
+   "invoice_date": "2026-09-06",
+   "due_date": "2026-10-06",
+   "total_millimes": 1868000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202609-A022-1",
+     "paid_date": "2026-09-16",
+     "amount_millimes": 1121000
+    },
+    {
+     "payment_ref": "FST-PAY-202609-A022-2",
+     "paid_date": "2026-10-05",
+     "amount_millimes": 747000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202610-A023",
+   "invoice_date": "2026-10-05",
+   "due_date": "2026-11-04",
+   "total_millimes": 2682000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202610-A023-1",
+     "paid_date": "2026-10-15",
+     "amount_millimes": 1341000
+    },
+    {
+     "payment_ref": "FST-PAY-202610-A023-2",
+     "paid_date": "2026-11-22",
+     "amount_millimes": 1341000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-501",
+   "invoice_id": "FST-202611-A024",
+   "invoice_date": "2026-11-04",
+   "due_date": "2026-12-04",
+   "total_millimes": 1702000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202611-A024-1",
+     "paid_date": "2026-11-30",
+     "amount_millimes": 1702000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-777",
+   "invoice_id": "FST-202512-B001",
+   "invoice_date": "2025-12-03",
+   "due_date": "2026-01-02",
+   "total_millimes": 807000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202512-B001-1",
+     "paid_date": "2025-12-09",
+     "amount_millimes": 484000
+    },
+    {
+     "payment_ref": "FST-PAY-202512-B001-2",
+     "paid_date": "2025-12-29",
+     "amount_millimes": 323000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-777",
+   "invoice_id": "FST-202601-B002",
+   "invoice_date": "2026-01-04",
+   "due_date": "2026-02-03",
+   "total_millimes": 784000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202601-B002-1",
+     "paid_date": "2026-01-25",
+     "amount_millimes": 784000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-777",
+   "invoice_id": "FST-202602-B003",
+   "invoice_date": "2026-02-06",
+   "due_date": "2026-03-08",
+   "total_millimes": 859000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202602-B003-1",
+     "paid_date": "2026-02-20",
+     "amount_millimes": 430000
+    },
+    {
+     "payment_ref": "FST-PAY-202602-B003-2",
+     "paid_date": "2026-03-25",
+     "amount_millimes": 429000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-777",
+   "invoice_id": "FST-202603-B004",
+   "invoice_date": "2026-03-05",
+   "due_date": "2026-04-04",
+   "total_millimes": 745000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202603-B004-1",
+     "paid_date": "2026-03-28",
+     "amount_millimes": 745000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-777",
+   "invoice_id": "FST-202604-B005",
+   "invoice_date": "2026-04-04",
+   "due_date": "2026-05-04",
+   "total_millimes": 1090000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202604-B005-1",
+     "paid_date": "2026-04-30",
+     "amount_millimes": 1090000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-777",
+   "invoice_id": "FST-202605-B006",
+   "invoice_date": "2026-05-04",
+   "due_date": "2026-06-03",
+   "total_millimes": 893000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202605-B006-1",
+     "paid_date": "2026-05-20",
+     "amount_millimes": 893000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-777",
+   "invoice_id": "FST-202606-B007",
+   "invoice_date": "2026-06-07",
+   "due_date": "2026-07-07",
+   "total_millimes": 649000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202606-B007-1",
+     "paid_date": "2026-06-23",
+     "amount_millimes": 649000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-777",
+   "invoice_id": "FST-202607-B008",
+   "invoice_date": "2026-07-04",
+   "due_date": "2026-08-03",
+   "total_millimes": 876000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202607-B008-1",
+     "paid_date": "2026-07-24",
+     "amount_millimes": 876000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-777",
+   "invoice_id": "FST-202608-B009",
+   "invoice_date": "2026-08-07",
+   "due_date": "2026-09-06",
+   "total_millimes": 502000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202608-B009-1",
+     "paid_date": "2026-08-28",
+     "amount_millimes": 502000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-777",
+   "invoice_id": "FST-202609-B010",
+   "invoice_date": "2026-09-06",
+   "due_date": "2026-10-06",
+   "total_millimes": 882000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202609-B010-1",
+     "paid_date": "2026-09-18",
+     "amount_millimes": 529000
+    },
+    {
+     "payment_ref": "FST-PAY-202609-B010-2",
+     "paid_date": "2026-10-05",
+     "amount_millimes": 353000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-777",
+   "invoice_id": "FST-202610-B011",
+   "invoice_date": "2026-10-03",
+   "due_date": "2026-11-02",
+   "total_millimes": 826000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202610-B011-1",
+     "paid_date": "2026-10-16",
+     "amount_millimes": 826000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  },
+  {
+   "provider_id": "mock-supplier-fst",
+   "merchant_ref": "FST-C-777",
+   "invoice_id": "FST-202611-B012",
+   "invoice_date": "2026-11-03",
+   "due_date": "2026-12-03",
+   "total_millimes": 864000,
+   "currency": "TND",
+   "payments": [
+    {
+     "payment_ref": "FST-PAY-202611-B012-1",
+     "paid_date": "2026-11-26",
+     "amount_millimes": 864000
+    }
+   ],
+   "status": "paid",
+   "outstanding_millimes": 0
+  }
+ ]
+}

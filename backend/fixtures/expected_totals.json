@@ -1,0 +1,42 @@
+{
+  "note": "SYNTHETIC expected totals computed independently by the fixture generator",
+  "data_cutoff": "2026-11-30",
+  "merchants": {
+    "A": {
+      "delivery_ref": "SDX-M-1001",
+      "parcels": 937,
+      "delivered_parcels": 857,
+      "returned_parcels": 75,
+      "in_transit_parcels": 5,
+      "gross_cod_delivered_millimes": 76549000,
+      "fees_millimes": 6299000,
+      "refunds_millimes": 200000,
+      "settlements": 104,
+      "settlement_total_millimes": 69922000,
+      "unsettled_delivered_parcels": 1,
+      "fst_invoices": 24,
+      "fst_invoiced_millimes": 40481000,
+      "fst_paid_millimes": 40481000,
+      "ges_invoices": 12,
+      "ges_invoiced_millimes": 4053000,
+      "ges_paid_millimes": 4053000,
+      "overlap_export_rows": 133
+    },
+    "B": {
+      "delivery_ref": "SDX-M-2002",
+      "parcels": 222,
+      "delivered_parcels": 207,
+      "returned_parcels": 14,
+      "in_transit_parcels": 1,
+      "gross_cod_delivered_millimes": 18230000,
+      "fees_millimes": 1505000,
+      "refunds_millimes": 65000,
+      "settlements": 52,
+      "settlement_total_millimes": 16430000,
+      "unsettled_delivered_parcels": 3,
+      "fst_invoices": 12,
+      "fst_invoiced_millimes": 9777000,
+      "fst_paid_millimes": 9777000
+    }
+  }
+}

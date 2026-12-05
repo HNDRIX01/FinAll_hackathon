@@ -1,0 +1,74 @@
+{
+  "document_type": "ledger",
+  "issuer_name": null,
+  "issuer_identifier": null,
+  "document_reference": null,
+  "document_date": null,
+  "due_date": null,
+  "merchant_reference": null,
+  "currency": "TND",
+  "stamp_visible": false,
+  "payment_status": null,
+  "payment_date": null,
+  "payment_reference": null,
+  "lines": [
+    {
+      "line_date": "2026-10-04",
+      "kind": "sale",
+      "description": "Vente souk hebdo",
+      "amount_text": "85,500",
+      "amount_millimes": 85500,
+      "currency": "TND",
+      "payment_status": "paid",
+      "due_date": null,
+      "external_reference": null,
+      "page_number": 1,
+      "source_excerpt": "2026-10-04 Vente souk hebdo"
+    },
+    {
+      "line_date": "2026-10-11",
+      "kind": "sale",
+      "description": "Vente souk hebdo",
+      "amount_text": "92,000",
+      "amount_millimes": 92000,
+      "currency": "TND",
+      "payment_status": "paid",
+      "due_date": null,
+      "external_reference": null,
+      "page_number": 1,
+      "source_excerpt": "2026-10-11 Vente souk hebdo"
+    },
+    {
+      "line_date": "2026-10-18",
+      "kind": "expense",
+      "description": "Achat sacs papier",
+      "amount_text": "18,000",
+      "amount_millimes": 18000,
+      "currency": "TND",
+      "payment_status": "paid",
+      "due_date": null,
+      "external_reference": null,
+      "page_number": 1,
+      "source_excerpt": "2026-10-18 Achat sacs papier"
+    },
+    {
+      "line_date": "2026-10-25",
+      "kind": "sale",
+      "description": "Vente souk hebdo",
+      "amount_text": "76,250",
+      "amount_millimes": 76250,
+      "currency": "TND",
+      "payment_status": "paid",
+      "due_date": null,
+      "external_reference": null,
+      "page_number": 1,
+      "source_excerpt": "2026-10-25 Vente souk hebdo"
+    }
+  ],
+  "stated_total_millimes": null,
+  "stated_total_text": null,
+  "warnings": [
+    "Handwritten entries: self-reported, not independently verifiable"
+  ],
+  "unreadable_fields": []
+}

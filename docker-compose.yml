@@ -1,0 +1,15 @@
+# Optional PostgreSQL for the backend. NOT exercised in the development environment
+# (Docker unavailable there); SQLite is the tested default. See README "PostgreSQL".
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: inclusion
+      POSTGRES_PASSWORD: inclusion
+      POSTGRES_DB: inclusion
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

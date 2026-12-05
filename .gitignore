@@ -1,0 +1,23 @@
+# Secrets — never commit real keys (backend/.env holds the Gemini key)
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local demo data and private uploaded documents
+backend/*.db
+backend/storage/
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+*.tsbuildinfo

@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+/* Light theme only in Phase 1 (chart palette validated against the white surface). */
+:root {
+  color-scheme: light;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* Tailwind 4 preflight removes the pointer cursor from buttons and strips the native
+   "Choose file" button down to plain text. Restore clear affordances. */
+@layer base {
+  button:not(:disabled),
+  [role="button"],
+  summary,
+  select,
+  input[type="checkbox"],
+  input[type="file"] {
+    cursor: pointer;
+  }
+  input[type="file"]::file-selector-button {
+    margin-inline-end: 0.75rem;
+    border: 1px solid #94a3b8;
+    border-radius: 0.25rem;
+    background-color: #ffffff;
+    padding: 0.375rem 0.75rem;
+    font-weight: 500;
+    color: #0f172a;
+    cursor: pointer;
+  }
+  input[type="file"]::file-selector-button:hover {
+    background-color: #f1f5f9;
+  }
+}
