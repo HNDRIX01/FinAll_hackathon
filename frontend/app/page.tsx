@@ -1,104 +1,176 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Icon, type IconName } from "@/components/Icon";
-import { Button, ErrorBox, Field, inputCls } from "@/components/ui";
+import { useState, type FormEvent } from "react";
+import { ErrorBox } from "@/components/ui";
+import { Icon } from "@/components/Icon";
 import { login, ROLE_HOME, type Role } from "@/lib/api";
 
-const EVERYDAY = [
-  { email: "merchant.a@demo.inclusion.test", label: "Boutique Yasmine: online shop, 300 DT demo wallet" },
-  { email: "merchant.b@demo.inclusion.test", label: "Atelier Nour: artisan" },
-  { email: "merchant.c@demo.inclusion.test", label: "Epicerie Salem: shop with self-reported records" },
-  { email: "farmer.d@demo.inclusion.test", label: "Ferme Zitouna: seasonal olive farm" },
-];
-const PROFESSIONAL = [
-  { email: "analyst@demo.inclusion.test", label: "Financial analyst: purpose-bound detailed view" },
-  { email: "institution.a@demo.inclusion.test", label: "Institution A: verified bank partner" },
-  { email: "institution.b@demo.inclusion.test", label: "Institution B: verified microfinance partner" },
-  { email: "institution.c@demo.inclusion.test", label: "Institution C: unverified fintech (refused)" },
-  { email: "sponsor@demo.inclusion.test", label: "Sponsor: campaign budgets and totals" },
-  { email: "demo.admin@demo.inclusion.test", label: "Demo operator: clock and scenarios" },
-  { email: "reviewer@demo.inclusion.test", label: "Operator reviewer: evidence review queue" },
-];
-
-const CAN: { icon: IconName; title: string; text: string }[] = [
-  { icon: "send", title: "Send and receive money", text: "Pay shops and people from your phone, with a receipt every time." },
-  { icon: "save", title: "Save a little each month", text: "Choose an amount you can afford. Take it back whenever you need it." },
-  { icon: "missions", title: "Earn rewards for good habits", text: "Missions give points, and sometimes cash, for things you already do." },
-  { icon: "shield", title: "Build a history you control", text: "Your records become proof of your activity. Nobody sees them unless you say yes." },
+const DEMO_ACCOUNTS = [
+  { email: "merchant.a@demo.inclusion.test", label: "Boutique Yasmine — everyday user" },
+  { email: "merchant.b@demo.inclusion.test", label: "Atelier Nour — artisan" },
+  { email: "merchant.c@demo.inclusion.test", label: "Epicerie Salem — shop" },
+  { email: "farmer.d@demo.inclusion.test", label: "Ferme Zitouna — seasonal farmer" },
+  { email: "analyst@demo.inclusion.test", label: "Financial analyst" },
+  { email: "institution.a@demo.inclusion.test", label: "Institution A — verified" },
+  { email: "institution.b@demo.inclusion.test", label: "Institution B — verified" },
+  { email: "institution.c@demo.inclusion.test", label: "Institution C — unverified" },
+  { email: "sponsor@demo.inclusion.test", label: "Sponsor campaign manager" },
+  { email: "demo.admin@demo.inclusion.test", label: "Demo operator" },
+  { email: "reviewer@demo.inclusion.test", label: "Operator reviewer" },
 ];
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState(EVERYDAY[0].email);
+  const [email, setEmail] = useState(DEMO_ACCOUNTS[0].email);
   const [password, setPassword] = useState("demo1234");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function submit() {
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError(null);
     try {
       const out = await login(email, password);
       router.push(ROLE_HOME[out.role as Role] ?? "/");
     } catch (e) {
-      const msg = (e as Error).message;
-      setError(/401|invalid|credential/i.test(msg) ? "That email and password do not match. Every demo account uses the password demo1234." : `${msg}. Check that the Inclusion server is running, then try again.`);
+      const message = (e as Error).message;
+      setError(
+        /401|invalid|credential/i.test(message)
+          ? "That email and password do not match. Every demo account uses the password demo1234."
+          : `${message}. Check that the Inclusion server is running, then try again.`,
+      );
       setBusy(false);
     }
   }
 
   return (
-    <div className="min-h-screen bg-ivory text-ink">
-      <main className="mx-auto grid max-w-6xl gap-8 px-5 py-8 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-8 lg:py-16">
-        <div className="flex flex-col gap-6 max-lg:order-1 lg:col-start-1 lg:row-start-1">
-          <div className="flex items-center gap-2 text-2xl font-extrabold tracking-[-0.02em] text-navy">
-            <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-crimson text-lg text-white">i</span>Inclusion
-          </div>
-          <div>
-            <h1 className="max-w-xl text-[2.25rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-navy sm:text-[3rem]">Pay, save and grow. Make your real activity count.</h1>
-            <p className="mt-3 max-w-xl text-[1.0625rem] text-ink-muted">An everyday money app for people and small businesses in Tunisia who have little formal financial history.</p>
+    <main className="grid min-h-screen bg-ivory font-sans min-[801px]:grid-cols-[1.07fr_0.93fr]">
+      <section className="flex min-h-[calc(100vh-1rem)] flex-col px-6 py-6 sm:px-10 min-[801px]:min-h-screen min-[801px]:px-[clamp(2rem,6vw,6.5rem)] min-[801px]:py-10">
+        <div className="flex items-center justify-between gap-4">
+          <Link href="/" aria-label="Inclusion home" className="inline-flex items-center gap-2.5 text-2xl font-extrabold tracking-[-0.07em] text-navy no-underline">
+            <span className="grid size-9 place-items-center rounded-lg bg-navy font-serif text-[1.7rem] italic leading-none tracking-[-0.16em] text-ivory">
+              i<span className="text-crimson">.</span>
+            </span>
+            <span>inclusion<span className="text-crimson">.</span></span>
+          </Link>
+          <span className="hidden text-right text-[.65rem] font-bold tracking-[.13em] text-ink-muted sm:block">
+            MADE FOR EVERYDAY LIFE <span className="mx-1 text-crimson">/</span> TUNISIA
+          </span>
+          <a href="#sign-in" className="inline-flex items-center gap-1 text-sm font-bold text-navy no-underline sm:hidden">
+            Sign in <Icon name="arrowRight" size={15} />
+          </a>
+        </div>
+
+        <div className="my-auto max-w-xl py-14 min-[801px]:py-16">
+          <p className="flex items-center gap-3 text-[.65rem] font-bold tracking-[.13em] text-slate-teal">
+            <span className="h-0.5 w-8 bg-crimson" />
+            YOUR EVERYDAY FINANCIAL COMPANION
+          </p>
+          <h1 className="mt-7 font-serif text-[clamp(3.4rem,7vw,5.5rem)] font-normal leading-[1.05] tracking-[-.055em] text-navy">
+            Small steps.
+            <br />
+            <em className="text-slate-teal">More possibilities.</em>
+          </h1>
+          <p className="mt-6 max-w-md text-base leading-[1.7] text-ink-muted">
+            A simpler way to manage your money, recognize your progress, and make space for what comes next.
+          </p>
+          <div className="my-9 h-px bg-line" />
+          <div className="grid gap-5">
+            <div className="flex items-center gap-4">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-teal">
+                <Icon name="wallet" size={19} />
+              </span>
+              <span>
+                <strong className="block text-sm text-navy">Everyday, made simpler</strong>
+                <small className="mt-0.5 block text-[.8rem] text-ink-muted">Explore payments and savings at your pace.</small>
+              </span>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-teal">
+                <Icon name="progress" size={19} />
+              </span>
+              <span>
+                <strong className="block text-sm text-navy">Let your progress add up</strong>
+                <small className="mt-0.5 block text-[.8rem] text-ink-muted">Bring your financial activity together.</small>
+              </span>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-teal">
+                <Icon name="shield" size={19} />
+              </span>
+              <span>
+                <strong className="block text-sm text-navy">Always your choice</strong>
+                <small className="mt-0.5 block text-[.8rem] text-ink-muted">Decide if and when to share your report.</small>
+              </span>
+            </div>
           </div>
         </div>
-        <section aria-labelledby="can-do" className="max-lg:order-3 lg:col-start-1 lg:row-start-2">
-          <h2 id="can-do" className="sr-only">What you can do</h2>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {CAN.map((c) => (
-              <li key={c.title} className="flex gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-50 text-teal-ink"><Icon name={c.icon} size={20} /></span>
-                <span className="min-w-0">
-                  <span className="block font-bold text-ink">{c.title}</span>
-                  <span className="block text-[0.9375rem] text-ink-muted">{c.text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <div className="hidden justify-between gap-4 text-[.65rem] font-bold tracking-[.13em] text-ink-muted min-[801px]:flex">
+          <span>FINANCIAL INCLUSION, FOR EVERYONE.</span>
+          <span>INCLUSION / TUNISIA</span>
+        </div>
+      </section>
 
-        <section aria-labelledby="signin" className="max-lg:order-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 self-start rounded-[1.375rem] border border-line bg-paper p-5 shadow-[0_12px_32px_-22px_rgba(42,53,80,0.5)] sm:p-7">
-          <h2 id="signin" className="text-xl font-extrabold text-navy">Sign in to the demo</h2>
-          <p className="mt-1 text-[0.9375rem] text-ink-muted">Everything here is simulated: people, shops, partners, balances and rewards. No real money moves.</p>
-          <form noValidate onSubmit={(e) => { e.preventDefault(); submit(); }} className="mt-5 flex flex-col gap-4">
-            <Field label="Demo account">
-              <select name="email" autoComplete="username" className={`${inputCls} w-full`} value={email} onChange={(e) => setEmail(e.target.value)}>
-                <optgroup label="Everyday users">
-                  {EVERYDAY.map((a) => <option key={a.email} value={a.email}>{a.label}</option>)}
-                </optgroup>
-                <optgroup label="Professional areas">
-                  {PROFESSIONAL.map((a) => <option key={a.email} value={a.email}>{a.label}</option>)}
-                </optgroup>
-              </select>
-            </Field>
-            <Field label="Password" hint="Every demo account uses the password demo1234.">
-              <input name="password" className={`${inputCls} w-full`} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            </Field>
+      <section id="sign-in" aria-labelledby="sign-in-title" className="flex scroll-mt-4 flex-col items-center justify-center gap-8 bg-navy px-6 py-10 text-ivory sm:px-10 min-[801px]:px-[clamp(1.5rem,5vw,5rem)]">
+        <div className="flex w-full max-w-[29rem] items-center justify-between text-[.65rem] font-bold tracking-[.13em] text-ivory/90">
+          <span>WELCOME TO INCLUSION</span>
+          <Icon name="arrowRight" size={18} />
+        </div>
+        <div className="w-full max-w-[29rem] rounded-2xl bg-paper p-7 text-navy shadow-[0_18px_50px_rgba(35,51,84,0.15)] sm:p-10">
+          <div className="flex items-center gap-2 text-[.65rem] font-extrabold tracking-[.13em] text-slate-teal">
+            <span className="size-[.45rem] rounded-full bg-slate-teal" />
+            SYNTHETIC DEMO
+          </div>
+          <h2 id="sign-in-title" className="mt-6 font-serif text-4xl font-normal leading-tight tracking-[-.04em] text-navy">
+            Let&apos;s get started.
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink-muted">Choose a demo account to explore Inclusion.</p>
+          <form onSubmit={submit} className="mt-8 flex flex-col gap-2.5">
+            <label htmlFor="account" className="mt-2 text-[.8rem] font-bold text-navy">Demo account</label>
+            <select
+              id="account"
+              name="email"
+              autoComplete="username"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className="min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm text-navy"
+            >
+              {DEMO_ACCOUNTS.map((account) => (
+                <option key={account.email} value={account.email}>{account.label}</option>
+              ))}
+            </select>
+            <label htmlFor="password" className="mt-2 text-[.8rem] font-bold text-navy">Password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className="min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm text-navy"
+            />
+            <p className="text-xs text-ink-muted">Demo password: <strong>demo1234</strong></p>
             <ErrorBox error={error} />
-            <Button type="submit" variant="cta" size="lg" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
+            <button
+              type="submit"
+              disabled={busy}
+              className="mt-3 flex min-h-[3.2rem] items-center justify-between rounded-lg bg-crimson px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-crimson-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-wait disabled:opacity-60"
+            >
+              {busy ? "Signing in…" : "Sign in to your account"}
+              <Icon name="arrowRight" size={18} />
+            </button>
           </form>
-          <p className="mt-5 border-t border-line pt-4 text-sm text-ink-muted">Points and rewards never change your financial assessment. Partners see your report only after you approve.</p>
-        </section>
-      </main>
-    </div>
+          <div className="mt-6 flex gap-2.5 border-t border-line pt-5 text-xs leading-relaxed text-ink-muted">
+            <Icon name="check" size={16} className="mt-0.5 text-slate-teal" />
+            <p>All accounts and balances are fictional. No real money moves.</p>
+          </div>
+        </div>
+        <p className="text-center text-[.65rem] tracking-[.04em] text-ivory/85">A little more confidence, one step at a time.</p>
+      </section>
+    </main>
   );
 }
