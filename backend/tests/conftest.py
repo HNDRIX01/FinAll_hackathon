@@ -25,6 +25,7 @@ from app.core.database import Base, SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.services.seed import seed_base  # noqa: E402
 from app.services.seed_phase2 import seed_phase2  # noqa: E402
+from app.services.seed_phase3 import seed_phase3  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
@@ -35,6 +36,7 @@ def reset_db() -> None:
     with SessionLocal() as db:
         seed_base(db)
         seed_phase2(db)
+        seed_phase3(db)
         db.commit()
 
 

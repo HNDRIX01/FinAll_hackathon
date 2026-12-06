@@ -23,7 +23,7 @@ function DetailedReport() {
         <Link className="underline" href="/merchant/progress">Financial progress</Link> page shows the essentials in plain
         language. Points, missions and rewards never change these numbers.
       </Notice>
-      <Card title="Report period" actions={<Link className="text-sm text-blue-700 underline" href="/merchant/passport">Snapshots, download & sharing →</Link>}>
+      <Card title="Report period" actions={<Link className="inline-flex min-h-9 items-center text-sm font-semibold text-blue-700 underline" href="/merchant/passport">Snapshots, download and sharing</Link>}>
         <div className="flex flex-wrap items-end gap-3">
           <Field label="From"><input type="date" className={inputCls} value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} /></Field>
           <Field label="To"><input type="date" className={inputCls} value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} /></Field>
@@ -45,5 +45,5 @@ function DetailedReport() {
 }
 
 export default function DetailedReportPage() {
-  return <Shell role="merchant" active="/merchant/progress">{() => <DetailedReport />}</Shell>;
+  return <Shell role="merchant" active="/merchant/progress" title="My detailed report" intro="The full technical view of your assessment. Only you can open it here.">{() => <DetailedReport />}</Shell>;
 }

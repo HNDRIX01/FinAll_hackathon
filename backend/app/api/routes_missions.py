@@ -29,7 +29,8 @@ from app.services.wallet import clock, transfers
 router = APIRouter()
 
 FLOW_HREF = {"savings_journey": "/merchant/save", "matched_savings": "/merchant/save",
-             "lesson_completion": "/merchant/learn", "first_merchant_purchase": "/merchant/pay",
+             "lesson_completion": "/merchant/learn", "daily_learning": "/merchant/learn",
+             "first_merchant_purchase": "/merchant/pay",
              "distinct_day_purchases": "/merchant/pay", "everyday_purchases": "/merchant/pay",
              "first_customer_receipt": "/merchant/pay"}
 
@@ -99,6 +100,10 @@ def rewards_summary(actor: Actor = Depends(require_merchant), db: Session = Depe
                                                                    ImportBatch.status == "confirmed")) or 0
     milestone = any(e.issue_key.startswith("savings:") and e.status == "issued" for e in entries)
     acc = transfers.ensure_user_account(db, actor.user)
+    from app.services.learn import challenge
+
+    enrollment = challenge.enrollment_for(db, actor.id)
+    learned = enrollment.completed_days if enrollment else 0
     db.commit()
     return {
         "points": points, **catalog.level_for(points),
@@ -109,7 +114,9 @@ def rewards_summary(actor: Actor = Depends(require_merchant), db: Session = Depe
             {"code": "first_payment", "title": "First digital payment", "earned": "FIRST_PAYMENT" in codes_done},
             {"code": "saving_milestone", "title": "Saving milestone", "earned": milestone},
             {"code": "recordkeeper", "title": "Recordkeeper", "earned": confirmed > 0},
-            {"code": "learner", "title": "Learner", "earned": lessons > 0},
+            {"code": "learner", "title": "Learner", "earned": lessons > 0 or learned > 0},
+            *({"code": f"learn_{d}", "title": f"{d} days of learning", "earned": learned >= d}
+              for d in (*challenge.MILESTONES, challenge.TOTAL_DAYS)),
         ],
         "note": "Points have no cash value in this demo and never change your financial assessment.",
     }

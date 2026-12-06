@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T23:30:00Z",
+  "title": "Design System: Inclusion",
+  "extensions": {
+    "colorMeta": {
+      "navy": { "role": "primary", "displayName": "Passbook Navy", "canonical": "#384B70", "tonalRamp": ["#EEF1F7", "#C6CFE2", "#5A6E97", "#384B70", "#2C3C5C"] },
+      "crimson": { "role": "accent", "displayName": "Action Crimson", "canonical": "#B8001F", "tonalRamp": ["#B8001F", "#9A0019"] },
+      "slate-teal": { "role": "secondary", "displayName": "Slate Teal", "canonical": "#507687", "tonalRamp": ["#EDF3F4", "#BCD2D8", "#6D94A2", "#507687", "#3D5C6B", "#2B4350"] },
+      "ivory": { "role": "neutral", "displayName": "Ivory Canvas", "canonical": "#FCFAEE", "tonalRamp": ["#FFFEF8", "#FCFAEE", "#F5F2E2", "#E3DFCC", "#C9C6B5"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#2A3550", "tonalRamp": ["#979CAB", "#5B6680", "#424E6B", "#2A3550", "#1D2639"] }
+    },
+    "typographyMeta": {
+      "balance": { "displayName": "Balance", "purpose": "Wallet amount only, tabular numerals." },
+      "page-title": { "displayName": "Page title", "purpose": "One h1 per screen; answers 'where am I'." },
+      "body": { "displayName": "Body", "purpose": "All running text, labels and data." }
+    },
+    "shadows": [
+      { "name": "slab", "value": "0 12px 32px -18px rgba(42,53,80,0.55)", "purpose": "Wallet slab and sign-in panel only." },
+      { "name": "tab-lift", "value": "0 1px 3px rgba(42,53,80,0.18)", "purpose": "Selected Pay tab." }
+    ],
+    "motion": [
+      { "name": "state", "value": "150ms ease", "purpose": "Colour changes on hover and press." },
+      { "name": "settle-in", "value": "220ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Reveal of a payment result or receipt detail." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action (crimson)",
+      "kind": "button",
+      "refersTo": "button-cta",
+      "description": "The one primary action on a screen: Send money, Confirm and send, Sign in.",
+      "html": "<button class=\"ds-btn-cta\">Confirm and send 25 DT</button>",
+      "css": ".ds-btn-cta{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#B8001F;color:#fff;font:700 17px/1.2 'Atkinson Hyperlegible Next',system-ui,sans-serif;transition:background-color .15s}.ds-btn-cta:hover{background:#9A0019}.ds-btn-cta:focus-visible{outline:2px solid #384B70;outline-offset:2px}"
+    },
+    {
+      "name": "Navy button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Default strong action when crimson is already used.",
+      "html": "<button class=\"ds-btn-primary\">Review payment</button>",
+      "css": ".ds-btn-primary{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#384B70;color:#FCFAEE;font:700 16px/1.2 'Atkinson Hyperlegible Next',system-ui,sans-serif;transition:background-color .15s}.ds-btn-primary:hover{background:#2C3C5C}.ds-btn-primary:focus-visible{outline:2px solid #384B70;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Withdraw, Back, Edit and other secondary choices.",
+      "html": "<button class=\"ds-btn-secondary\">Withdraw</button>",
+      "css": ".ds-btn-secondary{min-height:44px;padding:0 16px;border:1px solid #507687;border-radius:12px;background:#FFFEF8;color:#3A5B6A;font:700 16px/1.2 'Atkinson Hyperlegible Next',system-ui,sans-serif;transition:background-color .15s}.ds-btn-secondary:hover{background:#EDF3F4}.ds-btn-secondary:focus-visible{outline:2px solid #384B70;outline-offset:2px}"
+    },
+    {
+      "name": "Amount input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Large amount field with the DT suffix and inline error.",
+      "html": "<label class=\"ds-field\"><span>Amount in dinars (DT)</span><span class=\"ds-wrap\"><input class=\"ds-input\" inputmode=\"decimal\" value=\"25\"><b>DT</b></span></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;font:700 15px 'Atkinson Hyperlegible Next',system-ui,sans-serif;color:#2A3550}.ds-wrap{position:relative}.ds-wrap b{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#5B6680;font-size:20px}.ds-input{width:100%;min-height:64px;padding:0 56px 0 12px;border:1px solid #C9C6B5;border-radius:12px;background:#FFFEF8;color:#2A3550;font:800 32px 'Atkinson Hyperlegible Next',system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-input:focus{border-color:#384B70;outline:2px solid #384B70;outline-offset:2px}"
+    },
+    {
+      "name": "Wallet slab with next-step stub",
+      "kind": "card",
+      "refersTo": "wallet-slab",
+      "description": "Signature Home unit: account label, balance, savings and points apart, crimson Send money, perforated next-step stub.",
+      "html": "<section class=\"ds-slab\"><div class=\"ds-top\"><p class=\"ds-lbl\">Inclusion wallet · Boutique Yasmine</p><p class=\"ds-lbl\">Available to spend</p><p class=\"ds-bal\">181 <span>DT</span></p><div class=\"ds-row\"><span>In savings <b>50 DT</b></span><span>Reward points <b>★ 50 pts</b></span></div><button class=\"ds-send\">Send money</button></div><div class=\"ds-stub\"><p class=\"ds-next\">Your next step</p><p><b>Grocery habit</b></p><p>4 more day(s) with a grocery payment</p></div></section>",
+      "css": ".ds-slab{max-width:420px;border-radius:22px;overflow:hidden;box-shadow:0 12px 32px -18px rgba(42,53,80,.55);font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif}.ds-top{background:#384B70;color:#FCFAEE;padding:16px 20px 20px}.ds-lbl{margin:0 0 4px;color:#D9E1EE;font-size:15px}.ds-bal{margin:4px 0 12px;font:800 56px/1 'Atkinson Hyperlegible Next',sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.ds-bal span{font-size:24px;color:#C9D6E9}.ds-row{display:flex;gap:24px;border-top:1px solid rgba(255,255,255,.15);padding-top:12px;color:#C1CBDD;font-size:15px}.ds-row b{display:block;color:#FCFAEE;font-size:18px}.ds-send{margin-top:20px;width:100%;min-height:48px;border:0;border-radius:12px;background:#B8001F;color:#fff;font-weight:700;font-size:17px}.ds-send:hover{background:#9A0019}.ds-stub{background:#FFFEF8 radial-gradient(circle at 7px 0,#FCFAEE 6px,transparent 6.5px) repeat-x;background-size:auto,18px 14px;padding:16px 20px;color:#2A3550}.ds-stub p{margin:0}.ds-next{color:#B8001F;font-weight:700;font-size:14px}"
+    },
+    {
+      "name": "Bottom tab bar",
+      "kind": "nav",
+      "refersTo": "panel",
+      "description": "Phone navigation: Home, Pay, Save, Missions, History; crimson marker on the active tab.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"on\" aria-current=\"page\">Home</a><a>Pay</a><a>Save</a><a>Missions</a><a>History</a></nav>",
+      "css": ".ds-tabs{display:grid;grid-template-columns:repeat(5,1fr);max-width:420px;background:#FFFEF8;border-top:1px solid #E3DFCC;font:600 13px 'Atkinson Hyperlegible Next',system-ui,sans-serif}.ds-tabs a{position:relative;display:flex;align-items:center;justify-content:center;min-height:64px;color:#5B6680;text-decoration:none}.ds-tabs a.on{color:#384B70;font-weight:800}.ds-tabs a.on::before{content:'';position:absolute;top:0;left:16px;right:16px;height:3px;border-radius:0 0 999px 999px;background:#B8001F}.ds-tabs a:focus-visible{outline:2px solid #384B70;outline-offset:-2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Passbook",
+    "overview": "An everyday money app for people with little formal financial experience. The wallet is one navy passbook object with the balance, savings and points kept apart, a single crimson Send money action, and a perforated stub carrying the next step. Working screens are calm divided lists on an ivory canvas with tabular amounts and plain verbs.",
+    "keyCharacteristics": ["One crimson action per screen", "Hyperlegible type with tabular amounts", "Points never shown as money", "States in words and icons, not colour alone", "Phone-first bottom tabs, desktop sidebar", "One objective per page; details on request"],
+    "rules": [
+      { "name": "One Crimson Rule", "body": "Only the screen's primary action is crimson; everything else strong is navy.", "section": "colors" },
+      { "name": "Amounts Are Tabular", "body": "Money uses English separators, DT, and tabular numerals.", "section": "typography" },
+      { "name": "Flat With Two Shadows", "body": "Depth comes from lines and tints; only the slab and sign-in panel cast a shadow.", "section": "elevation" }
+    ],
+    "dos": ["Show recipient, amount, currency, fee and the simulation notice before confirming", "Give empty states an action and errors a recovery", "Move focus to what just appeared"],
+    "donts": ["Don't add a second crimson element", "Don't show scores or percentages on everyday screens", "Don't animate layout properties"]
+  }
+}

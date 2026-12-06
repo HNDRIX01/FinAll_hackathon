@@ -94,7 +94,7 @@ function Passport() {
           <ul className="mt-3 flex flex-col gap-1 text-sm">
             {(snaps.data ?? []).map((s) => (
               <li key={s.id} className={`flex flex-wrap items-center gap-2 rounded p-1 ${selected?.id === s.id ? "bg-blue-50" : ""}`}>
-                <button className="text-blue-700 underline" onClick={() => open(s.id)}>v{s.version}</button>
+                <button className="inline-flex min-h-6 min-w-6 items-center justify-center px-1 font-semibold text-blue-700 underline" onClick={() => open(s.id)}>v{s.version}</button>
                 <span>{s.period_from} → {s.period_to}</span>
                 <Badge tone={s.score_status === "complete" ? "green" : "amber"}>{STATUS_LABELS[s.score_status] ?? s.score_status}</Badge>
                 <span>score {s.score ?? "—"}</span>
@@ -154,5 +154,5 @@ function Passport() {
 }
 
 export default function PassportPage() {
-  return <Shell role="merchant" active="/merchant/progress">{() => <Passport />}</Shell>;
+  return <Shell role="merchant" active="/merchant/progress" title="Snapshots and sharing" intro="Save a dated copy of your report and choose which partner can see it.">{() => <Passport />}</Shell>;
 }

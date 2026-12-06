@@ -237,6 +237,28 @@ class CustomerPaymentIn(InModel):
     from_account: str = Field("INC-DEMO-CUSTOMER", pattern="^INC-DEMO-(CUSTOMER|FRIEND)$")
 
 
+class LearningSeedIn(InModel):
+    email: str = Field(min_length=3, max_length=200)
+    days: int = Field(29, ge=1, le=29)
+
+
+@router.post("/admin/demo/learning-progress")
+def demo_learning_progress(body: LearningSeedIn, actor: Actor = Depends(require_demo_admin),
+                           db: Session = Depends(get_db)) -> dict:
+    """Demo shortcut (D46): fill a user's earlier learning days up to 29, labelled demo-seeded. The 30th day,
+    and with it the one-time 5 DT reward, can only be earned by answering in the app."""
+    from app.models import User
+    from app.services.learn import challenge
+
+    user = db.scalar(select(User).where(User.email == body.email.strip().lower()))
+    if user is None:
+        raise NotFound("No user with that email")
+    out = challenge.demo_seed_progress(db, actor_user_id=actor.id, user=user, days=body.days, now=clock.now(db))
+    db.commit()
+    return {"user": user.display_name, "completed_days": out["completed_days"], "seeded": out["seeded"],
+            "label": "SIMULATED demo progress: earlier days filled by the demo operator"}
+
+
 @router.post("/admin/demo/scenario/customer-payment", status_code=201)
 def scenario_customer_payment(body: CustomerPaymentIn, response: Response,
                               idempotency_key: str = Header(..., alias="Idempotency-Key"),

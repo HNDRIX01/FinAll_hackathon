@@ -55,16 +55,23 @@ from app.services.ingestion.validators import (
 from app.services.partners.registry import get_adapter
 
 FILE_SOURCE_KINDS = {"delivery_export", "supplier_export", "document"}
+AUTO_SOURCE_KIND = "auto"  # the everyday upload page never asks the user for a technical source kind
 EDITABLE_FIELDS = {
     "delivery_parcel": {"status", "delivered_date", "cod_millimes", "fee_millimes", "refund_millimes"},
     "supplier_row": {"invoice_date", "due_date", "total_millimes"},
-    "document_invoice": {"reference", "invoice_date", "due_date", "total_millimes"},
+    "document_invoice": {"reference", "invoice_date", "due_date", "total_millimes", "issuer_name"},
     "document_payment": {"payment_ref", "paid_date", "amount_millimes"},
-    "document_expense": {"reference", "date", "amount_millimes"},
-    "ledger_line": {"date", "kind", "amount_millimes"},
+    "document_expense": {"reference", "date", "amount_millimes", "issuer_name", "description"},
+    "ledger_line": {"date", "kind", "amount_millimes", "description"},
 }
 VALUE_FIELDS = {"cod_millimes", "fee_millimes", "refund_millimes", "total_millimes", "amount_millimes",
                 "delivered_date", "invoice_date", "due_date", "paid_date", "date", "status", "kind"}
+# A corrected issuer name is tracked like a value correction, but it downgrades only the issuer-registry
+# match (the registry was matched against the extracted name, not the typed one).
+NAME_FIELDS = {"issuer_name"}
+# Extractor errors and warnings are keyed by the document field; corrections use the row field.
+FIELD_ALIASES = {"invoice_date": {"document_date"}, "date": {"document_date"},
+                 "amount_millimes": {"total_millimes"}, "total_millimes": {"total_millimes"}}
 
 
 # ------------------------------------------------------------------ context helpers
@@ -92,13 +99,31 @@ def _row(batch_id: int, idx: int, record_type: str, raw: dict, normalized: dict,
 
 
 # ------------------------------------------------------------------ file imports
+def detect_source_kind(content: bytes, ext: str) -> str:
+    """Pick the parser from the file itself: scans and photos go to the document extractor,
+    spreadsheets to the export parser whose required columns they carry."""
+    if ext in ("pdf", "png", "jpg"):
+        return "document"
+    rows = read_csv(content) if ext == "csv" else read_xlsx(content)
+    header = list(rows[0].keys()) if rows else []
+    if header and not missing_columns(header, DELIVERY_REQUIRED):
+        return "delivery_export"
+    if header and not missing_columns(header, SUPPLIER_REQUIRED):
+        return "supplier_export"
+    raise ValidationFailed("This spreadsheet is not a courier or supplier export we can read. "
+                           "Upload a photo or PDF of the document instead, or the export file from your partner.",
+                           code="unrecognised_spreadsheet")
+
+
 def create_file_import(db: Session, *, actor_user_id: int, merchant_id: int, content: bytes, filename: str,
                        source_kind: str, extractor: DocumentExtractor) -> ImportBatch:
-    if source_kind not in FILE_SOURCE_KINDS:
-        raise ValidationFailed(f"source_kind must be one of {sorted(FILE_SOURCE_KINDS)}")
+    if source_kind not in FILE_SOURCE_KINDS and source_kind != AUTO_SOURCE_KIND:
+        raise ValidationFailed(f"source_kind must be one of {sorted(FILE_SOURCE_KINDS | {AUTO_SOURCE_KIND})}")
     check_size(content)
     fname = safe_filename(filename)
     mime, ext = sniff(content, fname)
+    if source_kind == AUTO_SOURCE_KIND:
+        source_kind = detect_source_kind(content, ext)
     if source_kind == "document" and ext not in ("pdf", "png", "jpg"):
         raise ValidationFailed("Documents must be PDF, PNG or JPEG; use delivery/supplier export for CSV/XLSX")
     if source_kind != "document" and ext not in ("csv", "xlsx"):
@@ -111,12 +136,17 @@ def create_file_import(db: Session, *, actor_user_id: int, merchant_id: int, con
     sha = sha256_hex(content)
 
     existing_doc = db.scalar(select(Document).where(Document.merchant_id == merchant_id, Document.sha256 == sha))
+    original = None
     if existing_doc is not None:
-        original = db.scalar(select(ImportBatch).where(ImportBatch.document_id == existing_doc.id)
+        # Only a confirmed import makes a file a duplicate (D38): an upload that was cancelled, failed or
+        # never confirmed posted nothing, so the stored file is simply read again below.
+        original = db.scalar(select(ImportBatch).where(ImportBatch.document_id == existing_doc.id,
+                                                       ImportBatch.status == "confirmed")
                              .order_by(ImportBatch.id))
+    if existing_doc is not None and original is not None:
         batch = ImportBatch(merchant_id=merchant_id, source_kind=source_kind, document_id=existing_doc.id,
                             status="duplicate", content_hash=sha, created_by_user_id=actor_user_id,
-                            duplicate_of_batch_id=original.id if original else None,
+                            duplicate_of_batch_id=original.id,
                             summary={"message": "Identical file already uploaded; nothing will be posted. "
                                                 "Repeated copies never increase confidence."})
         db.add(batch)
@@ -130,11 +160,19 @@ def create_file_import(db: Session, *, actor_user_id: int, merchant_id: int, con
               entity_id=batch.id, merchant_id=merchant_id, meta={"sha256": sha})
         return batch
 
-    key = store(merchant_id, sha, ext, content)
-    doc = Document(merchant_id=merchant_id, storage_key=key, original_filename=fname, mime_type=mime,
-                   size_bytes=len(content), sha256=sha, declared_source_kind=source_kind)
-    db.add(doc)
-    db.flush()
+    if existing_doc is not None:
+        doc = existing_doc
+        for stale in db.scalars(select(ImportBatch).where(ImportBatch.document_id == doc.id,
+                                                          ImportBatch.status == "parsed")).all():
+            stale.status = "cancelled"
+            audit(db, actor_user_id=actor_user_id, action="import.superseded", entity_type="import_batch",
+                  entity_id=stale.id, merchant_id=merchant_id, meta={"reason": "same file uploaded again"})
+    else:
+        key = store(merchant_id, sha, ext, content)
+        doc = Document(merchant_id=merchant_id, storage_key=key, original_filename=fname, mime_type=mime,
+                       size_bytes=len(content), sha256=sha, declared_source_kind=source_kind)
+        db.add(doc)
+        db.flush()
     batch = ImportBatch(merchant_id=merchant_id, source_kind=source_kind, document_id=doc.id, status="parsed",
                         content_hash=sha, created_by_user_id=actor_user_id)
     db.add(batch)
@@ -192,6 +230,7 @@ def _parse_document(db: Session, batch: ImportBatch, doc: Document, content: byt
             "registry_match": plan.issuer.registry_match, "registry_name": plan.issuer.registry_name,
             "namespace": plan.issuer.namespace, "identifiable": plan.issuer.identifiable}),
         "stamp_visible": outcome.result.stamp_visible,
+        "payment_status": outcome.result.payment_status,
         "checks": plan.checks,
         "warnings": plan.warnings,
         "line_items": plan.line_items,
@@ -326,7 +365,16 @@ def patch_row(db: Session, *, actor_user_id: int, batch: ImportBatch, row_id: in
         if bad:
             raise ValidationFailed(f"Fields not editable for {row.record_type}: {sorted(bad)}")
         norm = dict(row.normalized)
-        errors = [e for e in row.errors if e.get("field") not in changes]
+        touched = set(changes)
+        for k in changes:
+            touched |= FIELD_ALIASES.get(k, set())
+
+        def stale(item: dict) -> bool:
+            f = str(item.get("field") or "")
+            return f in touched or ("amount_millimes" in changes and f.endswith("].amount"))
+
+        errors = [e for e in row.errors if not stale(e)]
+        row.warnings = [w for w in (row.warnings or []) if not stale(w)]
         for k, v in changes.items():
             if k.endswith("_millimes"):
                 try:
@@ -350,8 +398,12 @@ def patch_row(db: Session, *, actor_user_id: int, batch: ImportBatch, row_id: in
             elif k == "kind" and v not in ("sale", "expense"):
                 errors.append({"field": k, "code": "invalid", "message": "kind must be sale or expense"})
                 continue
+            elif k in NAME_FIELDS or k in ("description", "reference"):
+                v = (str(v).strip() if v is not None else "")[:160] or None
+            if v == norm.get(k):
+                continue  # same value typed differently ("24" vs "24.000"): not a correction
             norm[k] = v
-            if k in VALUE_FIELDS and k not in row.corrected_fields:
+            if (k in VALUE_FIELDS or k in NAME_FIELDS) and k not in row.corrected_fields:
                 row.corrected_fields = [*row.corrected_fields, k]
         row.normalized = norm
         row.errors = errors
@@ -362,6 +414,77 @@ def patch_row(db: Session, *, actor_user_id: int, batch: ImportBatch, row_id: in
     audit(db, actor_user_id=actor_user_id, action="import.row_corrected", entity_type="import_row", entity_id=row.id,
           merchant_id=batch.merchant_id, meta={"fields": sorted(changes or {}), "exclude": exclude})
     return row
+
+
+def set_invoice_payment(db: Session, *, actor_user_id: int, batch: ImportBatch, status: str,
+                        paid_date: str | None = None, amount_millimes: int | None = None) -> ImportBatch:
+    """Record what the user says about an uploaded invoice's payment before confirmation (D39).
+
+    paid / partial keep or create the document_payment row; unpaid leaves it out. A payment the
+    document does not state, or a changed payment date/amount, is a correction: it is self-reported,
+    never verified, and is downgraded by the evidence policy exactly like any other correction."""
+    if batch.status != "parsed":
+        raise Conflict(f"Import is {batch.status}; it can no longer be changed")
+    if batch.source_kind != "document":
+        raise ValidationFailed("Only uploaded invoices have a payment status")
+    if status not in ("paid", "partial", "unpaid"):
+        raise ValidationFailed("status must be paid, partial or unpaid")
+    rows = db.scalars(select(ImportRow).where(ImportRow.batch_id == batch.id).order_by(ImportRow.row_index)).all()
+    invoice = next((r for r in rows if r.record_type == "document_invoice"), None)
+    if invoice is None:
+        raise ValidationFailed("Only uploaded invoices have a payment status")
+    payment = next((r for r in rows if r.record_type == "document_payment"), None)
+
+    if status == "unpaid":
+        if payment is not None:
+            payment.status = "excluded"
+    else:
+        total = invoice.normalized.get("total_millimes")
+        if not isinstance(total, int) or total <= 0:
+            raise ValidationFailed("Enter the invoice amount first", code="total_missing")
+        if status == "paid":
+            amount = total
+        else:
+            try:
+                amount = parse_millimes_field(amount_millimes)
+            except AmountParseError as exc:
+                raise ValidationFailed("Enter how much has been paid", code=exc.code) from None
+            if amount <= 0 or amount >= total:
+                raise ValidationFailed("For a partly paid invoice, the amount paid must be more than 0 and less "
+                                       "than the invoice total", code="partial_amount")
+        try:
+            d = date.fromisoformat(str(paid_date))
+        except ValueError:
+            raise ValidationFailed("Enter the date it was paid", code="paid_date_missing") from None
+        if d > today():
+            raise ValidationFailed("The payment date is in the future", code="future_date")
+        if payment is None:
+            ref = invoice.normalized.get("reference")
+            payment = _row(batch.id, max(r.row_index for r in rows) + 1, "document_payment",
+                           {"source": "merchant_declared"},
+                           {"invoice_reference": ref, "payment_ref": f"{ref}-PAYMENT", "paid_date": d.isoformat(),
+                            "amount_millimes": amount, "namespace": invoice.normalized.get("namespace"),
+                            "missing_noncritical": ["payment_reference"]}, [], [])
+            payment.corrected_fields = ["paid_date", "amount_millimes"]
+            db.add(payment)
+        else:
+            norm = dict(payment.normalized)
+            corrected = list(payment.corrected_fields or [])
+            for k, v in (("paid_date", d.isoformat()), ("amount_millimes", amount)):
+                if norm.get(k) != v:
+                    norm[k] = v
+                    if k not in corrected:
+                        corrected.append(k)
+            payment.normalized = norm
+            payment.corrected_fields = corrected
+            payment.errors = [e for e in payment.errors if e.get("field") not in ("paid_date", "amount_millimes")]
+            payment.status = "invalid" if payment.errors else "valid"
+    batch.header = {**(batch.header or {}), "payment_status_declared": status}
+    db.flush()
+    _summarize(db, batch)
+    audit(db, actor_user_id=actor_user_id, action="import.payment_status_set", entity_type="import_batch",
+          entity_id=batch.id, merchant_id=batch.merchant_id, meta={"status": status})
+    return batch
 
 
 def cancel_batch(db: Session, *, actor_user_id: int, batch: ImportBatch) -> ImportBatch:
@@ -382,6 +505,13 @@ def confirm_batch(db: Session, *, actor_user_id: int, batch: ImportBatch, review
         raise Conflict(f"Import is {batch.status}; only parsed imports can be confirmed")
     if batch.source_kind == "document" and not reviewed:
         raise ValidationFailed("Review the extracted values and confirm with reviewed=true")
+    if batch.document_id is not None:
+        twin = db.scalar(select(ImportBatch.id).where(ImportBatch.document_id == batch.document_id,
+                                                      ImportBatch.id != batch.id,
+                                                      ImportBatch.status == "confirmed"))
+        if twin is not None:
+            raise Conflict(f"This file was already saved (import #{twin}); it is never counted twice",
+                           code="already_confirmed")
     rows = db.scalars(select(ImportRow).where(ImportRow.batch_id == batch.id).order_by(ImportRow.row_index)).all()
     poster = Poster(db, batch.merchant_id, actor_user_id)
     extra: dict = {}
@@ -535,10 +665,12 @@ def _confirm_document(db: Session, poster: Poster, batch: ImportBatch, rows: lis
                          extraction_quality=h.get("extraction_quality"))
         rec.post_ledger_line(poster, r.normalized, ref, src)
 
+    name_corrected = any(set(r.corrected_fields) & NAME_FIELDS for r in rows)
+
     def doc_src(r: ImportRow) -> SourceInfo:
         facts = EvidenceFacts(
             source_kind="document", document_type=doc_type, stamp_visible=h.get("stamp_visible"),
-            issuer_registry_match=bool(issuer.get("registry_match")),
+            issuer_registry_match=bool(issuer.get("registry_match")) and not name_corrected,
             issuer_identifiable=bool(issuer.get("identifiable")),
             structure_checks_passed=checks.get("structure") == "passed", merchant_reviewed=reviewed,
             has_unresolved_flags=flags_open, missing_noncritical=list(r.normalized.get("missing_noncritical") or []),

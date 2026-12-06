@@ -46,6 +46,13 @@ class Settings(BaseSettings):
     # Phase 2 mission recommendations: "deterministic" (default, no network) or "gemini"
     # (validated server-side; deterministic fallback when the key is missing or output is invalid).
     recommendation_provider: str = "deterministic"
+    # Phase 3 voice accounting (uses EXTRACTION_PROVIDER=gemini and the Gemini key; D42/D44).
+    voice_model: str | None = None  # defaults to GEMINI_MODEL
+    voice_source_confidence: int = 30  # self-reported base; clamped to <= 30 by the evidence policy
+    voice_max_seconds: int = 60
+    voice_max_bytes: int = 10 * 1024 * 1024
+    voice_unknown_duration_max_bytes: int = 2 * 1024 * 1024  # bound when the container has no duration header
+    voice_rate_limit_per_hour: int = 20
 
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 

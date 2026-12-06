@@ -2,11 +2,16 @@
 
 **Recover the past. Recognize the present. Build the future.**
 
-Inclusion is an independent all-in-one financial inclusion platform for Tunisia. It helps users participate in digital finance, build healthy financial habits, recover economic history and share complementary financial assessments with authorized institutions.
+Inclusion is an independent, institution-agnostic, general financial inclusion app for Tunisia, built on three pillars:
+- **Recover** (Phase 1): rebuild a person's economic history from documents, partners and their own records.
+- **Grow** (Phase 2): a simple simulated wallet, savings and healthy-habit missions.
+- **Empower** (Phase 3): remove language and financial-literacy barriers with voice accounting in Tunisian Arabic and French, and a 30-day learning challenge.
+
+The financial passport (assessment, evidence confidence, consent-based sharing) is supporting infrastructure, not the everyday experience.
 
 > FinALL hackathon — finance for all. "Inclusion" is a working name (the product was first called BASMA). Everything runs as a **synthetic demo**: partners, wallet accounts, payments, sponsors, rewards, merchants and institutions are simulated. Inclusion is **not** a bank, wallet provider or lender, no real money moves, and no partnership is confirmed. No score or confidence value has been validated against real outcomes. See [PROGRESS.md](PROGRESS.md) for what was actually verified and the known gaps.
 >
-> **Phase 1 (Recover & Recognize) is implemented and preserved. Phase 2 (Grow) is active:** [PHASE_2.md](PHASE_2.md) is the active implementation specification and [PHASE_2_PROMPT.md](PHASE_2_PROMPT.md) the execution directive. Phase 1 financial formulas, evidence policy and APIs below remain binding.
+> **Phase 1 (Recover & Recognize) and Phase 2 (Grow) are implemented and preserved. Phase 3 (Empower) is active and built:** [PHASE_3.md](PHASE_3.md) is the specification, [PHASE_3_PROMPT.md](PHASE_3_PROMPT.md) the directive, [PHASE_3_DOC_UPDATE.md](PHASE_3_DOC_UPDATE.md) the documentation rules and [LEARNING_SEED.json](LEARNING_SEED.json) the lesson content. [PHASE_2.md](PHASE_2.md) remains the reference for the wallet, missions and access separation. Phase 1 financial formulas, evidence policy and APIs below remain binding. Tunisian speech accuracy is **not yet validated**: see PROGRESS.md "Phase 3 voice evaluation".
 
 ### Module map
 
@@ -15,23 +20,53 @@ Inclusion is an independent all-in-one financial inclusion platform for Tunisia.
 | **Pay** | Deliberately simple *simulated* wallet: registered recipients with server-managed categories, send, receive, balance, receipts and history | Phase 2: built (simulated) |
 | **Save** | Savings goals and journeys (monthly target, milestones, optional sponsor match), always-allowed withdrawals | Phase 2: built (simulated) |
 | **Rewards** | Missions, points/levels/badges, sponsor campaigns with capped budgets and an idempotent reward ledger | Phase 2: built (simulated) |
-| **Learn** | Short local lessons with quizzes (budgeting, saving, payment safety) | Phase 2: built (3 basic lessons) |
+| **Learn** | 30-day challenge: one bilingual micro-lesson and question a day, 10 points per day, badges at 7/14/21 days, a one-time 5 DT simulated sponsor reward after 30 distinct days; practice mode; the 3 earlier lessons | Phase 3: built (simulated reward) |
+| **Voice** | "احكي على نهارك / Enregistrer mon activité": record a short clip in Tunisian Arabic or French, review the extracted activities, confirm them into History as self-reported records (30%, never moves money) | Phase 3: built; dialect accuracy not yet validated |
 | **Financial Passport** | Existing history recovery, evidence confidence, complementary score, immutable snapshots and consent-based sharing | Phase 1 (preserved) |
 
-**Documents:** [docs/Inclusion_Scoring_Explained.pdf](docs/Inclusion_Scoring_Explained.pdf) explains how the score, evidence confidence and verified coverage work, with a worked example (current; rebuild with `python docs/build_scoring_explained_pdf.py`). [docs/Inclusion_Platform_Guide.pdf](docs/Inclusion_Platform_Guide.pdf) is the earlier Phase 1 platform guide (outdated figures, no Phase 2). New sessions start with [AGENTS.md](AGENTS.md) and the "Start here" section of [PROGRESS.md](PROGRESS.md).
+**Documents:** [docs/Inclusion_Scoring_Explained.pdf](docs/Inclusion_Scoring_Explained.pdf) explains how the score, evidence confidence and verified coverage work, with a worked example (current; rebuild with `python docs/build_scoring_explained_pdf.py`). [docs/Inclusion_Platform_Guide.pdf](docs/Inclusion_Platform_Guide.pdf) is the earlier Phase 1 platform guide (outdated figures, no Phase 2). New sessions start with [AGENTS.md](AGENTS.md) and the "Start here" section of [PROGRESS.md](PROGRESS.md). The visual system (colour tokens, type, components, rules) is in [DESIGN.md](DESIGN.md), and the product context for design work is in [PRODUCT.md](PRODUCT.md).
 
 ### Mandatory UX and access principle (Phase 2)
 
 Inclusion targets financially underserved people, including people with limited financial literacy. **Simplicity for individuals; analytical depth for authorized professionals.**
 
 - **Everyday user:** Home shows the simulated wallet, Send/Receive, savings, missions and rewards, plus a compact **Financial Progress** card with at most three plain-language indicators (for example months of documented history, accepted records, and a status such as "Building your financial history") and one actionable next step. No confidence percentages, score-factor weights, fraud flags, ratios or dense charts by default. Missing data is never presented as poor performance, and mission points are visibly separate from any financial assessment.
-- **Self-access is preserved:** through a deliberate secondary flow (Profile / Financial Progress) the user can open all their own records, import and correct evidence, answer review notices, and open or download their own detailed report.
+- **Self-access is preserved:** through a deliberate secondary flow (History, Financial progress, My account) the user can open all their own records, add and correct evidence, see the original documents, ask for a correction, answer review notices, and open or download their own detailed report.
 - **Financial analyst/admin:** the complete Phase 1 analytical dashboard (score, dimensions, evidence confidence, verified coverage, cash-flow history, obligations, provenance, flags, audit) lives in a separate role-gated area, available only through a purpose-bound, time-limited, audited access case.
 - **Partner institutions:** no browse-all directory. A verified partner requests a named applicant's assessment for a stated purpose, scope and duration, or the user shares on their own initiative. Only after the user's explicit approval is a dated, versioned, scope-filtered report available; pending, declined, expired and revoked requests expose nothing. Revocation stops future access but cannot recall copies already downloaded. Nothing is transmitted automatically after a payment, mission, import or score change.
 - **Sponsors/campaign managers** see their campaigns and aggregate metrics only; a sponsor role never grants access to financial assessments.
 - Every rule above is enforced in the backend (role, ownership, purpose, grant scope/expiry/revocation) for each endpoint, export and direct URL; hiding UI is not relied upon.
 
-## Run locally (Phase 1 + Phase 2 synthetic demo)
+### Everyday information architecture (UX simplification, 2026-12-06)
+
+One objective per page, one clear primary action, details on request. Decisions D35–D40 (and D42–D47 for Phase 3) in [PROGRESS.md](PROGRESS.md).
+
+- **Five everyday destinations** (bottom tabs on phones, sidebar on desktop):
+  - **Home** `/merchant`: balance, Send/Receive/Save, one next step, recent activity, at most two missions, a compact Financial progress card.
+  - **Pay** `/merchant/pay`: Send, Receive, Recent.
+  - **Save** `/merchant/save`.
+  - **Missions** `/merchant/missions`: what to do, why it helps, progress, reward. Rewards and badges are on `/merchant/rewards`.
+  - **History** `/merchant/records`: everything recorded, by month. Filters: All, Money in, Money out, Bills and documents, Savings. Search and dates on request.
+- **Add activity** (`/merchant/records/new`, History's primary action and a Home link) offers two choices: **speak about your activity** (`/merchant/voice`, then review `/merchant/voice/review#<draft>`) or **scan or upload a document**. Typing it and partner connections are secondary links.
+- **Learn** (`/merchant/learn`, the Home learning tile) is the daily lesson. Practice is at `/merchant/learn/practice`. Voice and Learn have a Français / تونسي switch (RTL for Arabic); the rest of the app is English.
+- **Adding a document** is a guided flow:
+  1. `/merchant/records/add` is the whole upload: choose a file or take a photo. The type is detected automatically.
+  2. Staged reading messages follow, with cancel and retry.
+  3. `/merchant/records/review#<id>` asks plain questions for the detected type, such as "Has it been paid?" with paid, partly paid or not paid.
+  4. **Confirm and save** opens History with the new records marked "New".
+- **Record detail** `/merchant/records/item#<id>` shows:
+  - what the record was, its payment state or payout breakdown, and where it comes from
+  - a verification status in words, never a percentage
+  - the original document, and "Something wrong?" to ask for a correction
+- **Secondary pages**, reached from Home, History and **My account** (`/merchant/profile`):
+  - Financial progress `/merchant/progress`
+  - Records to check
+  - Partner connections and missing months `/merchant/sources`
+  - Detailed records `/merchant/transactions`, the technical view
+  - My detailed report
+  - Snapshots and sharing
+
+## Run locally (Phase 1 + Phase 2 + Phase 3 synthetic demo)
 
 Tested on Windows with Python 3.12.10, Node.js 24.21 and npm 11.19, using SQLite. PostgreSQL is optional and untested (see below).
 
@@ -42,13 +77,26 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
 pip install -r requirements.lock.txt        # exact tested versions, incl. pytest/ruff/httpx
 # create backend/.env from ../.env.example if you do not have one; set JWT_SECRET so logins survive --reload
-alembic upgrade head                        # creates/upgrades backend/inclusion_demo.db (head = 0002, Phase 2 tables)
-python scripts/seed_demo.py                 # Phase 1 accounts + Phase 2 wallets, directory, sponsor, campaigns, new roles
+alembic upgrade head                        # creates/upgrades backend/inclusion_demo.db (head = 0003: Phase 3 voice + learning tables)
+python scripts/seed_demo.py                 # Phase 1 accounts + Phase 2 wallets, sponsor, campaigns + Phase 3 learning campaign and 30 lessons
 #   python scripts/seed_demo.py --golden    # alternative: also runs the whole Phase 1 golden path for Merchant A
 uvicorn app.main:app --reload --port 8000   # API http://localhost:8000/api/v1 · OpenAPI docs http://localhost:8000/docs
 ```
 
 Seeding is idempotent and non-destructive: running it again on an existing database only adds what is missing (prints `already_seeded` for Phase 2). To reset, stop the server, delete `backend/inclusion_demo.db` and `backend/storage/`, then run `alembic upgrade head` and the seed again. The synthetic fixtures are committed; `python scripts/generate_fixtures.py` regenerates them deterministically.
+
+**Upgrading an existing Phase 2 database to Phase 3** (keeps all data):
+1. Stop the backend and back up the file: `copy inclusion_demo.db inclusion_demo.pre_phase3.db` on Windows, `cp` elsewhere.
+2. Run `alembic upgrade head` (additive migration `0003`).
+3. Run `python scripts/seed_demo.py`, which adds campaign `DEMO-LEARN30`, template `LEARN_30_DAY` and the 30 lessons.
+4. Restart the backend.
+
+**Phase 3 settings (`backend/.env`):**
+- Voice reading needs `EXTRACTION_PROVIDER=gemini` with `GEMINI_API_KEY` and `GEMINI_MODEL`. `VOICE_MODEL` can override the model for audio only. With `mock`, the voice page reports that voice reading is unavailable; nothing is faked.
+- `VOICE_SOURCE_CONFIDENCE` defaults to 30 and can only be lowered. `VOICE_MAX_SECONDS` defaults to 60 and `VOICE_MAX_BYTES` to 10 MB. `VOICE_RATE_LIMIT_PER_HOUR` defaults to 20.
+- Recording needs a secure context: `http://localhost` or HTTPS. Supported recording formats are WebM/Opus, Ogg/Opus, M4A/AAC, MP3 and WAV.
+- Use synthetic or consenting, non-sensitive recordings only. Audio is sent inline to the configured AI provider and never stored. The transcript stays in the draft until the user deletes it.
+- Locale: the Français / تونسي switch on the Voice and Learn pages is stored in the browser (`localStorage`).
 
 **Upgrading an existing Phase 1 database** (keeps all Phase 1 data): stop the backend, back up the file (`copy inclusion_demo.db inclusion_demo.phase1.bak.db` on Windows, `cp` elsewhere), then `alembic upgrade head` and `python scripts/seed_demo.py`. The migration adds the Phase 2 tables, `institutions.verified` (existing institutions become verified) and `users.sponsor_id`; the new roles are plain `users.role` values and the existing `share_grants.scope` column now stores the approved scope items; Phase 1 scores are unchanged (verified on the local demo DB, see PROGRESS.md).
 
@@ -80,24 +128,70 @@ Seeding is idempotent and non-destructive: running it again on an existing datab
 5. As Merchant A, **Save**: create a 100 DT/month goal (tick the affordability confirmation; optionally enable the 5% sponsor match), deposit 100 DT. As demo.admin@, *+1 month*. Merchant A's goal shows month 1 qualified, the 2 DT milestone and, if the match was enabled, a 5 DT match (5% of savings kept through the last 7 days). Advancing again without new savings earns nothing extra.
 6. **Missions**: the personalised suggestions are deterministic by default (AI suggestions are validated server-side). **Learn**: pass a lesson quiz once for points; the lesson says it never changes the assessment.
 7. As **sponsor@**: campaigns with budget, reserved/issued amounts and aggregate adoption metrics; no user-level data.
-8. As **institution.a@**: request Merchant A's report (applicant reference `MRC-A-1001`, shown on the user's Profile; purpose, scope, duration). Nothing is visible while pending. As Merchant A, *Financial progress* → approve (optionally narrowing the scope). Institution A now opens only the permitted sections; Institution B sees nothing. Merchant A revokes: further reads and exports fail.
+8. As **institution.a@**: request Merchant A's report (applicant reference `MRC-A-1001`, shown on the user's *My account* page; purpose, scope, duration). Nothing is visible while pending. As Merchant A, *Financial progress* → approve (optionally narrowing the scope). Institution A now opens only the permitted sections; Institution B sees nothing. Merchant A revokes: further reads and exports fail.
 
 Everything above is labelled simulated: accounts, money, time, partners, sponsors and the prototype score.
 
+**Phase 3 demo (PHASE_3.md section 4).**
+- *Voice* (requires `EXTRACTION_PROVIDER=gemini`): sign in as **Merchant A** (Boutique Yasmine).
+  1. Open History → **Add activity** → **Speak about your activity**. Press the microphone and say, for example, "اليوم بعت بثلاثمية دينار، شريت سلعة بمية وعشرين وخلصت عشرين دينار ترانسبور". Stop, listen again if you like, then send.
+  2. On the review page, check the three cards (300 / 120 / 20 DT), answer any question (unclear "alf/million" wording, date), then **Confirmer et enregistrer**.
+  3. History shows the new records marked "New". Their detail says "Your voice recording, confirmed by you".
+  4. As **analyst@**, open a case for `MRC-A-1001`: the same entries appear in the case's transactions with confidence 30, source `voice_entry`, not verified.
+  5. The wallet balance does not change.
+- *Learn*: as Merchant A, use the Home **Daily lesson** tile → **Commencer le défi**.
+  1. Choose a wrong answer to see the hint, retry correctly, and see "+10 points" and "Jour 1".
+  2. As **demo.admin@** (demo mode only), on Demo controls use **Learning challenge → Set to 29 of 30 days** for `merchant.a@…`.
+  3. If day 1 was answered today, also press **+1 day**: one credited lesson per day.
+  4. Back as Merchant A, answer day 30. The one-time **5 DT simulated sponsor reward** is paid to the wallet, and the badges for 7/14/21/30 days appear on Rewards.
+  5. Answering again or refreshing pays nothing more. If the campaign budget is exhausted, the reward shows as earned and waiting for funding, and is paid once when funding returns.
+- **Simulated reward disclosure:** the 5 DT, the sponsor and its budget are synthetic demo values. There is no real sponsor funding, banking service or partner. Learning points never change any financial assessment.
+
+**Phase 3 limitations:**
+- No validated Tunisian speech-recognition accuracy: tests so far used synthetic French audio and Tunisian text fixtures.
+- The Arabic strings need a native-speaker review.
+- Credit sales and deposits are not linked to later collections.
+- No reminders.
+- Details are in PROGRESS.md "Phase 3 gaps".
+
 **Phase 2 API (all under `/api/v1`, OpenAPI at `/docs`).** Ordinary user: `GET /wallet/me`, `GET /wallet/recipients`, `POST /wallet/transfers` (header `Idempotency-Key` required), `GET /wallet/transfers[/{id}]`, `GET /wallet/receive-info`, `POST /wallet/transfers/{id}/refund`; `GET|POST /savings/goals`, `POST /savings/goals/{id}/deposit|withdraw` (Idempotency-Key), `/pause`, `/resume`, `/match`; `GET /missions`, `POST /missions/{code}/enroll`, `GET /missions/recommendations`, `GET /rewards/summary|history`, `GET /learn/lessons`, `POST /learn/lessons/{code}/complete`; `GET /progress/summary`; `GET /consent/requests`, `POST /consent/requests/{id}/approve|decline|revoke`. Partner: `POST|GET /institution/access-requests`, `GET /institution/access-requests/{id}/report[.html]`. Analyst: `GET /analyst/purposes`, `POST|GET /analyst/cases`, `POST /analyst/cases/{id}/close`, `GET /analyst/cases/{id}/dashboard|transactions`. Sponsor: `GET|POST /admin/campaigns`, `PATCH /admin/campaigns/{id}`, `GET /admin/campaigns/{id}/metrics`. Demo operator: `GET /admin/demo/state`, `POST /admin/demo/advance-clock`, `POST /admin/demo/scenario/customer-payment|refund|top-up`. Phase 1 endpoints are unchanged; the owner-only `/analytics`, `/assessments` and records endpoints now back the user's secondary "My detailed report" flow.
 
-**Phase 1 golden path in the UI** (Merchant A's records live under *Profile*; demo files are in `backend/fixtures/uploads/`):
-1. Sign in as Merchant A. Home's *Financial progress* card says the history is just getting started; *Profile → My detailed report* shows the score as *unavailable*, not zero.
-2. *Sources*: grant consent and *Retrieve & preview* for the simulated courier and the FST supplier, then confirm each import.
-3. Upload `supplier_export_ges_….csv` as a supplier export, `stamped_invoice_….png` and `handwritten_ledger_2026-10.png` as scanned documents (tick "reviewed", then confirm), and `delivery_export_sdx_overlap_….csv` as a courier export. That last one is corroborated and nothing is created twice. Then upload `invoice_copy_mismatch_….pdf`, which creates a conflict, and upload it again, which is detected as a duplicate. Save the completeness review.
-4. *Transactions*: simulate a settled app payment (100% source confidence) and a pending one (excluded until its callback).
+**Everyday records API (merchant only, owner-checked; D37–D40):**
+- `GET /history`: plain, chronological items. Parameters: `view=all|in|out|documents|savings`, `q`, `from`, `to`, `batch`, `offset`, `limit`.
+- `GET /history/{event_id}`: payment state, payout breakdown, sources and documents, and the verification status in words.
+- `POST /history/{event_id}/correction`: opens a low-severity review item and changes no amount.
+- `GET /documents/{id}/file`: the original upload.
+- `PUT /imports/{id}/payment`: paid, partial or unpaid, for an uploaded invoice before confirmation.
+- `POST /imports/files` also accepts `source_kind=auto`.
+
+**Phase 3 API (merchant only unless stated, owner-checked):**
+- `POST /voice/extract`: multipart `audio`; returns a validated draft.
+- `GET /voice/drafts`, `GET /voice/drafts/{id}`.
+- `POST /voice/drafts/{id}/confirm`: `idempotency_key`, `selected`, `removed`, `edits`; refuses entries that still have blocking questions.
+- `DELETE /voice/drafts/{id}`.
+- `GET /learn/today`: question without answer key, progress, terms. `POST /learn/enroll`.
+- `POST /learn/answer`: `lesson_code`, `option_id`, optional `idempotency_key`; the server grades.
+- `GET /learn/progress`, `GET /learn/practice`, `GET /learn/practice/{code}`, `POST /learn/practice/{code}/answer`.
+- Demo operator only: `POST /admin/demo/learning-progress` (`email`, `days` ≤ 29).
+
+**Phase 1 golden path in the UI** (Merchant A's records live under *History* and *My account*; demo files are in `backend/fixtures/uploads/`):
+1. Sign in as Merchant A. Home's *Financial progress* card says the history is just getting started; *My account → My detailed report* shows the score as *unavailable*, not zero.
+2. *History → Partner connections and missing months*: *Give permission*, then *Get records and check them* for the simulated courier and the FST supplier. Each retrieval opens the review page; press *Confirm and save*.
+3. *History → Add a document*: choose `supplier_export_ges_….csv`, `stamped_invoice_….png`, `handwritten_ledger_2026-10.png` and `delivery_export_sdx_overlap_….csv` one at a time. The type is detected automatically. Check what was read and press *Confirm and save* each time.
+   - The courier export is corroborated, so nothing is created twice.
+   - Then add `invoice_copy_mismatch_….pdf`, which creates a conflict.
+   - Add it again: "You already added this document".
+   - Save the missing-months form on the partner connections page.
+4. *My account → Detailed records → Demo tools*: simulate a settled app payment (100% source confidence) and a pending one (excluded until its callback).
 5. *Reviews*: the conflict is shown side by side. A merchant cannot accept its own higher figure. Sign in as the reviewer and resolve it with *Keep existing* and a reason.
 6. *My detailed report*: the score becomes complete. Evidence reliability and verified coverage are shown in a separate panel. (The analyst sees the same values; Home only shows the plain status.)
-7. *Financial progress → Snapshots, download and sharing with a partner* (the passport page): generate a snapshot and share it with Institution A, choosing which sections to include. Sign in as Institution A to view the scope-filtered report (same snapshot SHA-256). Revoke it as the user: the institution's access is now denied. Institution B never sees it; unverified Institution C cannot be chosen.
+7. *Financial progress → Snapshots and sharing* (the passport page): generate a snapshot and share it with Institution A, choosing which sections to include. Sign in as Institution A to view the scope-filtered report (same snapshot SHA-256). Revoke it as the user: the institution's access is now denied. Institution B never sees it; unverified Institution C cannot be chosen.
 
 The synthetic history covers **2024-12-01 → 2026-11-30**. The default assessment window is the last 12 complete calendar months before today. If you run the demo after November 2027, set the period to 2025-12-01 → 2026-11-30 on the detailed report and passport pages. Phase 2 wallet activity uses the demo clock; Phase 1 assessments keep the real date, so wallet events dated in the demo future fall outside the default assessment window until real time catches up.
 
-**Document extraction.** The default `EXTRACTION_PROVIDER=mock` is offline and deterministic, works only for the bundled synthetic fixtures, and is labelled "MOCK extraction" in the UI. For live Gemini, set `EXTRACTION_PROVIDER=gemini`, `GEMINI_API_KEY` and `GEMINI_MODEL` in `backend/.env` (never commit it), then restart. Upload synthetic documents only. Live check: `RUN_GEMINI_LIVE=1 python -m pytest -m live_gemini -q` (validated with `gemini-3.5-flash-lite`; re-validate any other model).
+**Voice evaluation.** `python scripts/voice_eval.py --text` runs the 12 Tunisian transcript fixtures. `python scripts/voice_eval.py --audio clip1.webm clip2.wav` runs real clips. Both call the live model and print a JSON report; record the results in PROGRESS.md.
+
+**Document extraction.** The default `EXTRACTION_PROVIDER=mock` is offline and deterministic, works only for the bundled synthetic fixtures, and is labelled "Demo reading of a sample document" on the review page. For live Gemini, set `EXTRACTION_PROVIDER=gemini`, `GEMINI_API_KEY` and `GEMINI_MODEL` in `backend/.env` (never commit it), then restart. Upload synthetic documents only. Live check: `RUN_GEMINI_LIVE=1 python -m pytest -m live_gemini -q` (validated with `gemini-3.5-flash-lite`; re-validate any other model).
 
 **Tests and checks:** in `backend/`, run `python -m pytest -q` and `python -m ruff check .`. In `frontend/`, run `npm run build` and `npm run lint`.
 

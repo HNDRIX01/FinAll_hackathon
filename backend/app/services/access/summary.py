@@ -88,8 +88,10 @@ def build(db: Session, merchant_id: int, as_of: date) -> ProgressSummary:
     months = sum(1 for m in a["monthly"] if m["gross_revenue_millimes"] or m["cash_receipts_millimes"]
                  or m["operating_outflows_millimes"] or m["documented_purchases_millimes"])
     accepted = int(a["state_counts"].get("accepted", 0))
-    open_flags = db.scalar(select(func.count(ReviewFlag.id)).where(ReviewFlag.merchant_id == merchant_id,
-                                                                  ReviewFlag.status == "open")) or 0
+    # The user's own correction requests wait for a reviewer, not for the user (D40).
+    open_flags = db.scalar(select(func.count(ReviewFlag.id)).where(
+        ReviewFlag.merchant_id == merchant_id, ReviewFlag.status == "open",
+        ReviewFlag.rule_code != "MERCHANT_CORRECTION_REQUEST")) or 0
     unconfirmed = db.scalar(select(func.count(ImportBatch.id)).where(ImportBatch.merchant_id == merchant_id,
                                                                     ImportBatch.status == "parsed")) or 0
     unknown_months = sum(1 for m in a["monthly"] if m["sales_coverage"] != "known")
@@ -107,14 +109,14 @@ def build(db: Session, merchant_id: int, as_of: date) -> ProgressSummary:
 
     if unconfirmed:
         step = NextStep(action="check_upload", title="Check the amounts we read",
-                        detail="An upload is waiting for you to confirm the amounts.", href="/merchant/sources")
+                        detail="An upload is waiting for you to confirm the amounts.", href="/merchant/records/review")
     elif open_flags:
         step = NextStep(action="review_records", title="Check a few records",
                         detail=f"{open_flags} record{'s' if open_flags != 1 else ''} need a quick check.",
                         href="/merchant/reviews")
     elif score["status"] == "no_data":
         step = NextStep(action="upload_record", title="Add your first record",
-                        detail="Upload a receipt, an invoice or a partner statement.", href="/merchant/sources")
+                        detail="Upload a receipt, an invoice or a partner statement.", href="/merchant/records/add")
     elif unknown_months:
         step = NextStep(action="declare_coverage", title="Tell us about missing months",
                         detail="Say which months your records fully cover, or add income for missing months.",
@@ -122,7 +124,7 @@ def build(db: Session, merchant_id: int, as_of: date) -> ProgressSummary:
     elif score["status"] == "partial_low_verification":
         step = NextStep(action="add_proof", title="Add records with proof",
                         detail="Statements from delivery or supplier partners count more than notes.",
-                        href="/merchant/sources")
+                        href="/merchant/records/add")
     elif score["status"] == "complete":
         step = NextStep(action="share_when_ready", title="Share only if you want to",
                         detail="Approve a partner's request or start a share yourself. You can stop it any time.",

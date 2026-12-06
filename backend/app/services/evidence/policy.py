@@ -20,6 +20,7 @@ TIERS: dict[str, dict] = {
     "ORDINARY_DOCUMENT": {"base": 70, "label": "Invoice/receipt with identifiable issuer, limited verification"},
     "HANDWRITTEN_LEDGER_REVIEWED": {"base": 45, "label": "Handwritten ledger reviewed by user"},
     "MANUAL_SELF_REPORTED": {"base": 30, "label": "Manual self-reported entry"},
+    "VOICE_SELF_REPORTED": {"base": 30, "label": "Voice declaration confirmed by the user (self-reported)"},
     "EXCLUDED": {"base": None, "label": "Unknown, unreadable or unresolved: excluded pending review"},
 }
 
@@ -52,6 +53,7 @@ class EvidenceFacts:
     classification_uncertain: bool = False
     amount_corrected_unverified: bool = False
     open_low_severity_flags: list[str] = field(default_factory=list)
+    self_reported_base: int | None = None  # configured voice confidence; can only lower the tier base (D42)
 
 
 @dataclass
@@ -122,6 +124,10 @@ def assess_evidence(f: EvidenceFacts) -> EvidenceAssessment:
     elif f.source_kind == "manual_entry":
         tier = "MANUAL_SELF_REPORTED"
         reasons.append("Self-reported manual entry; no independent proof")
+    elif f.source_kind == "voice_entry":
+        tier = "VOICE_SELF_REPORTED"
+        reasons.append("Voice declaration confirmed by the user; speech recognition and confirmation are not "
+                       "independent proof")
     else:
         tier = "EXCLUDED"
         reasons.append(f"Unknown source kind {f.source_kind!r}")
@@ -129,12 +135,14 @@ def assess_evidence(f: EvidenceFacts) -> EvidenceAssessment:
     if tier == "EXCLUDED":
         return EvidenceAssessment(tier, f.source_kind, None, None, [], reasons, False, "none")
 
-    if f.amount_corrected_unverified and tier not in ("APP_SETTLED", "MANUAL_SELF_REPORTED"):
+    if f.amount_corrected_unverified and tier not in ("APP_SETTLED", "MANUAL_SELF_REPORTED", "VOICE_SELF_REPORTED"):
         reasons.append(f"Amount/date corrected by user and not verified against the original: "
                        f"downgraded from {tier} to MANUAL_SELF_REPORTED")
         tier = "MANUAL_SELF_REPORTED"
 
     base = TIERS[tier]["base"]
+    if tier == "VOICE_SELF_REPORTED" and f.self_reported_base is not None:
+        base = max(0, min(base, int(f.self_reported_base)))
     if tier != "APP_SETTLED":  # native provenance stays 100 when valid
         applied: set[str] = set()
         if f.missing_noncritical:

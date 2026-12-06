@@ -40,6 +40,11 @@ class PayloadTooLarge(DomainError):
     code = "payload_too_large"
 
 
+class RateLimited(DomainError):
+    status_code = 429
+    code = "rate_limited"
+
+
 class ProviderUnavailable(DomainError):
     status_code = 503
     code = "provider_unavailable"

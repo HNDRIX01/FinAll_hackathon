@@ -119,5 +119,5 @@ function Portal() {
 }
 
 export default function InstitutionPage() {
-  return <Shell role="institution" active="/institution">{() => <Portal />}</Shell>;
+  return <Shell role="institution" active="/institution" title="Access requests and reports" intro="Ask an applicant for their report. You see it only after they approve.">{() => <Portal />}</Shell>;
 }

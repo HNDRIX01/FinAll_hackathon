@@ -22,6 +22,10 @@ CAMPAIGNS = [
     {"code": "DEMO-LITERACY", "name": "Learn the basics (SYNTHETIC)",
      "description": "Points for finishing short financial lessons. No cash, no score effect.",
      "budget_cash_millimes": 1_000_000, "points_budget": 200_000},
+    {"code": "DEMO-LEARN30", "name": "30-day money challenge (SYNTHETIC)",
+     "description": "10 points per daily lesson; a one-time 5 DT simulated sponsor reward after 30 distinct days. "
+                    "No score effect, no spending required.",
+     "budget_cash_millimes": 500_000, "points_budget": 300_000},
 ]
 
 MERCHANT_PURCHASE = ["GROCERY", "FOOD", "SUPPLIER"]
@@ -93,6 +97,18 @@ TEMPLATES = [
      "terms": "30 points once per lesson, after you answer the quiz correctly. Points are for learning only and "
               "never change any financial assessment."},
 ]
+
+TEMPLATES.append(
+    {"code": "LEARN_30_DAY", "title": "30-day money challenge", "category": "learning",
+     "rule": "daily_learning", "campaign": "DEMO-LEARN30", "params": {"target_days": 30},
+     "reward_points": 0, "reward_cash_millimes": 5000, "cash_hold_hours": 0,
+     "period": "per_cycle", "auto_enroll": False, "joinable": False,
+     "description": "Answer one short money question a day. 10 points per day; 5 DT after 30 different days.",
+     "terms": "Start from the Learn page. One credited lesson per calendar day (Tunis time); a wrong answer can be "
+              "retried. Missing a day keeps your progress: the challenge simply takes longer. 10 points per credited "
+              "day, badges at 7, 14 and 21 days, and a one-time 5 DT simulated sponsor reward after 30 different "
+              "days if the campaign budget is funded. No purchase, deposit or loan is needed. Points and rewards "
+              "never change any financial assessment."})
 
 FUTURE_MISSIONS = ["BILL_PAYER", "HISTORY_RECOVERY", "SUPPLIER_RELIABILITY", "EMERGENCY_FUND", "RECORDKEEPING",
                    "MERCHANT_ADOPTION"]

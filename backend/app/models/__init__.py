@@ -1,4 +1,11 @@
 from app.models.access import AccessRequest, AnalystAccessCase  # noqa: F401
+from app.models.empower import (  # noqa: F401
+    LearningAttempt,
+    LearningCompletion,
+    LearningEnrollment,
+    LearningLesson,
+    VoiceDraft,
+)
 from app.models.identity import (  # noqa: F401
     AuditEvent,
     Consent,

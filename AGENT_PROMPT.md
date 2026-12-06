@@ -1,3 +1,5 @@
+> **Historical (Phase 1 kickoff).** Superseded by AGENTS.md, PHASE_2.md and PHASE_3.md. Phase 3 (voice accounting and the learning challenge) is now authorized and built. Phase 1-only or Phase 2-only constraints below that defer later features no longer apply. Keep this file as history.
+
 # Initial coding-agent prompt — paste into your coding agent
 
 > **Historical and superseded.** This was the original Phase 1 kickoff prompt. Phase 1 has since been implemented. Its "Phase 1 only", "stop after Phase 1" and "do not implement rewards" instructions no longer apply: **Phase 2 is active** — the current execution directive is [PHASE_2_PROMPT.md](PHASE_2_PROMPT.md) and the active specification is [PHASE_2.md](PHASE_2.md). Current state, decisions and next steps are in PROGRESS.md and SKILLS.md sections 11–12. The Phase 1 financial, evidence and security invariants described below remain binding.

@@ -277,4 +277,5 @@ def _next_step(um: UserMission, tpl: MissionTemplate) -> str:
             "first_customer_receipt": "Ask a registered customer to pay you with a sale reference",
             "savings_journey": "Keep saving your monthly amount",
             "matched_savings": "Keep new savings for at least 7 days before the month closes",
-            "lesson_completion": "Open the lesson and answer the quiz"}.get(tpl.rule, "Keep going")
+            "lesson_completion": "Open the lesson and answer the quiz",
+            "daily_learning": f"{left} more day(s) of the daily lesson"}.get(tpl.rule, "Keep going")

@@ -1,54 +1,82 @@
 "use client";
 
-// Missions & rewards: suggestions (AI-validated or deterministic), mission cards with progress,
-// clear reward and terms, badges and the reward history. Points are not money and never change
-// the financial assessment.
+// Missions: the full catalog. Each mission says what to do, why it helps, the progress so far and what you
+// gain. Points (star, "pts") stay visibly apart from cash rewards (DT) and never change the financial
+// assessment. Rewards, badges and reward history live on /merchant/rewards (D35).
 
 import Link from "next/link";
 import { useState } from "react";
+import { Icon } from "@/components/Icon";
 import { Shell } from "@/components/Shell";
-import { Badge, Button, Card, ErrorBox, Notice, Progress, StatusPill, useApi } from "@/components/ui";
-import { api, type Mission, type MissionsOut, type Recommendation, type RewardEntry, type RewardSummary } from "@/lib/api";
-import { tnd } from "@/lib/format";
+import { Amount, Button, ErrorBox, Loading, Points, Progress, Section, StatusPill, buttonCls, useApi } from "@/components/ui";
+import { api, type Mission, type MissionsOut, type Recommendation, type RewardSummary } from "@/lib/api";
+import { money } from "@/lib/format";
 
-function rewardText(m: Mission) {
-  const parts = [];
-  if (m.reward.points) parts.push(`${m.reward.points} points`);
-  if (m.reward.cash_millimes) parts.push(tnd(m.reward.cash_millimes));
-  if (m.code === "SAVINGS_JOURNEY") parts.push("2 + 5 + 8 + 15 DT at 1, 3, 6, 12 months");
-  if (m.code === "MATCHED_SAVINGS") parts.push("5% of new savings kept, up to 60 DT");
-  return parts.join(" + ") || "—";
+function Gain({ m }: { m: Mission }) {
+  if (m.code === "SAVINGS_JOURNEY") return <span>Bonuses of 2, 5, 8 and 15 DT at 1, 3, 6 and 12 months</span>;
+  if (m.code === "MATCHED_SAVINGS") return <span>5% of new savings you keep, up to 60 DT</span>;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-2">
+      {m.reward.points > 0 && <Points value={m.reward.points} />}
+      {m.reward.points > 0 && m.reward.cash_millimes > 0 && <span aria-hidden>+</span>}
+      {m.reward.cash_millimes > 0 && <Amount millimes={m.reward.cash_millimes} className="font-bold text-ink" />}
+      {m.reward.cash_hold_hours > 0 && <span className="text-sm text-ink-muted">(cash paid after {m.reward.cash_hold_hours} hours)</span>}
+    </span>
+  );
 }
 
-function MissionCard({ m, onJoined }: { m: Mission; onJoined: () => void }) {
+/** Why each mission is good for you, in one sentence. Missions reward habits, never extra spending. */
+const WHY: Record<string, string> = {
+  FIRST_PAYMENT: "Paying digitally leaves a record, so your history grows without extra paperwork.",
+  GROCERY_HABIT: "Paying for things you already buy builds a steady, recorded routine.",
+  CASHLESS_START: "Digital payments are safer than carrying cash and are recorded for you.",
+  FIRST_MERCHANT_RECEIPT: "Sales paid in the app count as confirmed income in your history.",
+  SAVINGS_JOURNEY: "A small amount every month builds a cushion for slow months.",
+  MATCHED_SAVINGS: "Money you keep saved grows a little faster.",
+  FINANCIAL_LITERACY: "Three minutes of practical tips you can use the same day.",
+};
+
+function MissionRow({ m, onJoined }: { m: Mission; onJoined: () => void }) {
   const [error, setError] = useState<string | null>(null);
-  const canJoin = m.joinable && !["enrolled", "in_progress", "reward_pending"].includes(m.state) && m.href !== "/merchant/save";
+  const [busy, setBusy] = useState(false);
+  const running = ["enrolled", "in_progress", "reward_pending"].includes(m.state);
+  const canJoin = m.joinable && !running && m.href !== "/merchant/save";
   async function join() {
-    setError(null);
-    try { await api(`/missions/${m.code}/enroll`, { method: "POST" }); onJoined(); } catch (e) { setError((e as Error).message); }
+    setError(null); setBusy(true);
+    try { await api(`/missions/${m.code}/enroll`, { method: "POST" }); onJoined(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   }
   return (
-    <Card title={m.title} actions={<StatusPill state={m.state} />}>
-      <p className="text-sm text-slate-700">{m.description}</p>
-      <p className="mt-2 text-sm"><span className="text-slate-500">Reward:</span> <b>{rewardText(m)}</b>{m.reward.cash_hold_hours ? <span className="text-xs text-slate-500"> (cash held {m.reward.cash_hold_hours} h)</span> : null}</p>
-      {!m.funded && <p className="text-xs text-amber-800">Sponsor budget not available right now: no cash is promised.</p>}
+    <li className="flex flex-col gap-2.5 p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <h3 className="text-[1.0625rem] font-bold text-ink">{m.title}</h3>
+        <StatusPill state={m.state} />
+      </div>
+      <dl className="grid gap-1 text-[0.9375rem] sm:grid-cols-[7rem_1fr]">
+        <dt className="text-ink-muted">What to do</dt><dd className="text-ink">{m.description}</dd>
+        {WHY[m.code] && <><dt className="text-ink-muted">Why it helps</dt><dd className="text-ink">{WHY[m.code]}</dd></>}
+        <dt className="text-ink-muted">You gain</dt><dd><Gain m={m} /></dd>
+      </dl>
+      {!m.funded && <p className="flex items-center gap-1.5 text-sm text-amber-800"><Icon name="info" size={15} />The sponsor budget is used up for now, so no cash is promised.</p>}
       {m.current && ["enrolled", "in_progress", "reward_pending", "issued"].includes(m.current.status) && (
-        <div className="mt-2">
+        <div>
           <Progress value={m.current.progress} max={m.current.target} label={m.current.next_step} />
-          {m.current.deadline && <p className="mt-1 text-xs text-slate-500">Until {m.current.deadline.slice(0, 10)}</p>}
+          {m.current.deadline && <p className="mt-1 text-sm text-ink-muted">Until {m.current.deadline.slice(0, 10)}</p>}
         </div>
       )}
-      {m.current && ["reversed", "expired"].includes(m.current.status) && <p className="mt-2 text-sm text-slate-600">{m.current.next_step}</p>}
-      <details className="mt-2 text-xs text-slate-600"><summary className="cursor-pointer">Terms</summary><p className="mt-1">{m.terms}</p></details>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {canJoin && <Button onClick={join}>Join</Button>}
-        {m.href === "/merchant/save" && <Link className="text-sm text-emerald-800 underline" href="/merchant/save">Go to savings →</Link>}
-        {m.href === "/merchant/learn" && <Link className="text-sm text-emerald-800 underline" href="/merchant/learn">Open lessons →</Link>}
-        {m.automatic && <Badge tone="blue">Starts automatically</Badge>}
-        {m.sponsor_campaign && <Badge tone="gray">{m.sponsor_campaign}</Badge>}
+      {m.current && ["reversed", "expired"].includes(m.current.status) && <p className="text-[0.9375rem] text-ink-muted">{m.current.next_step}</p>}
+      <div className="flex flex-wrap items-center gap-3">
+        {canJoin && <Button variant="primary" size="sm" disabled={busy} onClick={join}>{busy ? "Joining…" : "Join this mission"}</Button>}
+        {m.href === "/merchant/save" && <Link className={buttonCls("secondary", "sm", "no-underline")} href="/merchant/save">Go to Save</Link>}
+        {m.href === "/merchant/learn" && <Link className={buttonCls("secondary", "sm", "no-underline")} href="/merchant/learn">Open lessons</Link>}
+        {running && m.href === "/merchant/pay" && <Link className={buttonCls("secondary", "sm", "no-underline")} href="/merchant/pay">Pay now</Link>}
+        {m.automatic && <span className="text-sm text-ink-muted">Starts automatically</span>}
+        <details className="group w-full text-sm text-ink-muted">
+          <summary className="inline-flex min-h-8 items-center gap-1 font-bold text-teal-ink">Full terms<Icon name="chevronDown" size={15} className="transition-transform duration-150 group-open:rotate-180" /></summary>
+          <p className="mt-1">{m.terms}</p>
+        </details>
       </div>
       <ErrorBox error={error} />
-    </Card>
+    </li>
   );
 }
 
@@ -56,64 +84,69 @@ function Missions() {
   const missions = useApi<MissionsOut>("/missions");
   const recs = useApi<{ source: string; recommendations: Recommendation[]; policy: string; note: string | null }>("/missions/recommendations");
   const summary = useApi<RewardSummary>("/rewards/summary");
-  const history = useApi<RewardEntry[]>("/rewards/history");
-  const reload = () => { missions.reload(); summary.reload(); history.reload(); recs.reload(); };
+  const reload = () => { missions.reload(); summary.reload(); recs.reload(); };
+  const all = missions.data?.missions ?? [];
+  const groups = [
+    { id: "running", title: "In progress", items: all.filter((m) => ["enrolled", "in_progress", "reward_pending"].includes(m.state)) },
+    { id: "open", title: "Ready to join", items: all.filter((m) => !["enrolled", "in_progress", "reward_pending", "issued", "completed"].includes(m.state)) },
+    { id: "done", title: "Done", items: all.filter((m) => ["issued", "completed"].includes(m.state)) },
+  ].filter((g) => g.items.length);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card title="My rewards" className="lg:col-span-1">
-          <ErrorBox error={summary.error} />
-          {summary.data && (
-            <div className="flex flex-col gap-2 text-sm">
-              <p><b className="text-2xl">{summary.data.points}</b> points · level <b>{summary.data.level}</b></p>
-              {summary.data.next_level && <Progress value={summary.data.points - summary.data.level_floor} max={summary.data.points - summary.data.level_floor + (summary.data.points_to_next_level ?? 0)} label={`Towards ${summary.data.next_level}`} />}
-              <p>Cash rewards paid: <b>{tnd(summary.data.cash_issued_millimes)}</b>{summary.data.cash_pending_millimes > 0 && <> · on hold {tnd(summary.data.cash_pending_millimes)}</>}</p>
-              {summary.data.reward_reversal_due_millimes > 0 && <Notice tone="red">A refunded purchase means {tnd(summary.data.reward_reversal_due_millimes)} of rewards must be returned before new cash rewards.</Notice>}
-              <div className="flex flex-wrap gap-1">{summary.data.badges.map((b) => <Badge key={b.code} tone={b.earned ? "green" : "gray"}>{b.earned ? "🏅 " : ""}{b.title}</Badge>)}</div>
-              <p className="text-xs text-slate-500">{summary.data.note}</p>
-            </div>
-          )}
-        </Card>
-        <Card title="Suggested for you" className="lg:col-span-2">
-          <ErrorBox error={recs.error} />
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+      <div className="flex min-w-0 flex-col gap-6 lg:col-span-7">
+        <ErrorBox error={missions.error} onRetry={missions.reload} />
+        {missions.loading && !missions.data && <Loading label="Loading missions" />}
+        {groups.map((g) => (
+          <Section key={g.id} id={`missions-${g.id}`} title={g.title}>
+            <ul className="divide-y divide-line rounded-2xl border border-line bg-paper">
+              {g.items.map((m) => <MissionRow key={m.code} m={m} onJoined={reload} />)}
+            </ul>
+          </Section>
+        ))}
+        {missions.data && missions.data.future_missions.length > 0 && (
+          <p className="text-sm text-ink-muted">Coming later: {missions.data.future_missions.join(", ").toLowerCase().replaceAll("_", " ")}.</p>
+        )}
+      </div>
+      <div className="flex min-w-0 flex-col gap-6 lg:col-span-5">
+        <ErrorBox error={summary.error} onRetry={summary.reload} />
+        {summary.data && (
+          <Link href="/merchant/rewards" className="group flex items-center gap-4 rounded-2xl bg-navy p-5 text-ivory no-underline">
+            <span className="min-w-0 flex-1">
+              <span className="block text-[0.9375rem] font-semibold text-[#d9e1ee]">My rewards</span>
+              <span className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <span className="amount inline-flex items-center gap-1.5 text-2xl font-extrabold text-[#cfe3ea]"><Icon name="star" size={22} strokeWidth={2} />{summary.data.points.toLocaleString("en")} pts</span>
+                <span className="text-[0.9375rem] text-[#d9e1ee]">{money(summary.data.cash_issued_millimes)} cash paid</span>
+              </span>
+              <span className="mt-1 block text-[0.9375rem] text-[#d9e1ee]">Badges and reward history</span>
+            </span>
+            <Icon name="chevronRight" size={22} className="text-[#d9e1ee] group-hover:text-ivory" />
+          </Link>
+        )}
+        <Section title="Suggested for you">
+          <ErrorBox error={recs.error} onRetry={recs.reload} />
           <ul className="flex flex-col gap-2">
             {(recs.data?.recommendations ?? []).map((r) => (
-              <li key={r.template_code} className="rounded border border-slate-200 p-2 text-sm">
-                <p className="font-medium">{r.title}</p>
-                <p className="text-slate-700">{r.reason}</p>
-                {r.suggested_amount_millimes && <p className="text-xs text-slate-600">Idea: {tnd(r.suggested_amount_millimes)} a month{r.affordability_check_required ? " — only if you can afford it" : ""}</p>}
-                {r.uncertainty && <p className="text-xs text-slate-500">{r.uncertainty}</p>}
+              <li key={r.template_code} className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
+                <p className="font-bold text-ink">{r.title}</p>
+                <p className="text-[0.9375rem] text-ink">{r.reason}</p>
+                {r.suggested_amount_millimes && <p className="mt-1 text-[0.9375rem] text-ink-muted">Idea: <span className="amount font-bold text-ink">{money(r.suggested_amount_millimes)}</span> a month{r.affordability_check_required ? ", only if you can afford it" : ""}</p>}
+                {r.uncertainty && <p className="text-sm text-ink-muted">{r.uncertainty}</p>}
               </li>
             ))}
           </ul>
-          {recs.data && <p className="mt-2 text-xs text-slate-500">{recs.data.policy} ({recs.data.source.replaceAll("_", " ")})</p>}
-        </Card>
+          {recs.data && <p className="mt-2 text-sm text-ink-muted">{recs.data.policy}</p>}
+        </Section>
+        <Link href="/merchant/learn" className="group flex items-center gap-3 rounded-2xl border border-line bg-paper p-4 no-underline hover:border-slate-300">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-50 text-teal-ink"><Icon name="book" size={20} /></span>
+          <span className="min-w-0 flex-1"><span className="block font-bold text-ink">Lessons</span><span className="block text-[0.9375rem] text-ink-muted">Pass a 3-minute quiz to earn points.</span></span>
+          <Icon name="chevronRight" size={20} className="text-ink-muted" />
+        </Link>
       </div>
-      <ErrorBox error={missions.error} />
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {(missions.data?.missions ?? []).map((m) => <MissionCard key={m.code} m={m} onJoined={reload} />)}
-      </div>
-      {missions.data && <p className="text-xs text-slate-500">{missions.data.note} Coming later: {missions.data.future_missions.join(", ").toLowerCase().replaceAll("_", " ")}.</p>}
-      <Card title="Reward history">
-        <ErrorBox error={history.error} />
-        <ul className="divide-y divide-slate-100 text-sm">
-          {(history.data ?? []).map((e) => (
-            <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
-              <span>{e.title}</span>
-              <span className="flex items-center gap-2">
-                {e.kind === "points" ? `${e.points} pts` : tnd(e.cash_millimes)} <StatusPill state={e.status} />
-              </span>
-              {e.reason && <span className="w-full text-xs text-slate-500">{e.reason}</span>}
-            </li>
-          ))}
-          {history.data?.length === 0 && <li className="py-1 text-slate-500">No rewards yet.</li>}
-        </ul>
-      </Card>
     </div>
   );
 }
 
 export default function MissionsPage() {
-  return <Shell role="merchant" active="/merchant/missions">{() => <Missions />}</Shell>;
+  return <Shell role="merchant" active="/merchant/missions" title="Missions" intro="Earn points for good habits you already have. Missions never ask you to spend more.">{() => <Missions />}</Shell>;
 }

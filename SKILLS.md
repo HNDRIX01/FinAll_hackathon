@@ -216,7 +216,8 @@ backend/app/
                               PartnerAccountLink, Consent, AuditEvent) · ingestion.py (Document, ImportBatch, ImportRow) ·
                               ledger.py (Evidence, CanonicalEvent, EventEvidence, Obligation, PaymentAllocation, AppPayment,
                               AppPaymentTransition, AggregateAttestation) · review.py (ReviewFlag, AssessmentSnapshot, ShareGrant)
-  api/                        base.InModel (extra="forbid"), serializers, routes_auth / routes_ingest / routes_records / routes_passports
+  api/                        base.InModel (extra="forbid"), serializers, routes_auth / routes_ingest / routes_records / routes_passports,
+                              routes_history (2026-12-06: /history, /history/{id}, correction, /documents/{id}/file); Phase 2 routers in 12.3
   services/partners/          schemas.py (strict Pydantic partner records), adapters.py (ABCs + Mock adapters), registry.py
   services/extraction/        schema.py (ExtractionResult + system prompt + wire schema), providers.py (Mock, Gemini, get_extractor)
   services/ingestion/         storage (sniff/size/pages/private store), tabular (csv/xlsx), validators (row rules),
@@ -226,14 +227,17 @@ backend/app/
   services/payments/          simulator.py (synthetic in-app payments)
   services/analytics/         policy.py (constants), engine.py (PURE functions), loader.py (DB → engine inputs)
   services/passports/         service.py (snapshots, grants, institution access)
+  services/history.py         plain money history and record detail for the ordinary user (read model, D40)
   services/seed.py            demo accounts, partners, issuers, merchants B/C/D data
 backend/scripts/              generate_fixtures.py (deterministic synthetic data + expected_totals.json), seed_demo.py, golden_path.py
 backend/fixtures/             partners/*.json, uploads/* (demo files), extractions/*.json + index.json (mock extractor, keyed by SHA-256)
 backend/tests/                unit (money, policy, score engine), API (payments/accounting, partners/extraction, access/sharing),
                               golden path e2e (+ alembic check), live Gemini (opt-in)
-frontend/lib/                 api.ts (typed client, session token), format.ts (TND, labels)
-frontend/components/          ui.tsx, Shell.tsx (auth + nav), Assessment.tsx, Charts.tsx, ImportReview.tsx, ReviewQueue.tsx
-frontend/app/                 / · /merchant{,/sources,/transactions,/reviews,/passport} · /institution · /reviewer
+frontend/lib/                 api.ts (typed client, session token), format.ts (DT, labels), records.ts (history types, useHash, review drafts)
+frontend/components/          ui.tsx, Shell.tsx (auth + nav), Icon.tsx, Records.tsx, History.tsx, DocumentReview.tsx, Progress.tsx,
+                              Assessment.tsx, Charts.tsx, ImportReview.tsx (embedded technical view), ReviewQueue.tsx, PartnerReport.tsx
+frontend/app/                 / · /merchant{,/pay,/save,/missions,/rewards,/learn,/records{,/add,/review,/item},/progress,/profile,
+                              /sources,/transactions,/reviews,/passport,/report} · /analyst · /institution · /sponsor · /demo · /reviewer
 ```
 
 ### 11.2 API (all under `/api/v1`, beyond the table in section 7)
@@ -280,7 +284,23 @@ Also implemented: `GET /partners` (connector availability, linked account), `GET
 
 - Read `frontend/AGENTS.md` and `node_modules/next/dist/docs/` before routing changes. Keep routes static: no `useSearchParams`/`usePathname`/`useParams`, and no `Date.now()`/`Math.random()` during render outside Suspense. Fetch in effects (`useApi`); keep selections in state. Random ids (idempotency keys) are generated inside event handlers.
 - The UI never computes scores, confidence or verification. Null scores display as "Not enough evidence", never 0. Simulated sources stay labelled.
-- Charts: palette `#257de0` gross revenue, `#f47230` operating outflows, `#00b894` cash receipts (validated, light surface only), one TND axis, legend + table view.
+- Charts: palette `#257de0` gross revenue, `#f47230` operating outflows, `#00b894` cash receipts (validated, light surface only), one currency axis, legend + table view.
+- Visual system (2026-12-05 redesign): read [DESIGN.md](DESIGN.md) before UI work.
+  - Brand tokens and the Tailwind palette remap live in `app/globals.css`.
+  - Use the `components/ui.tsx` kit: `Button`/`buttonCls` variants `cta` (crimson, one per screen), `primary` (navy), `secondary` and `quiet`; plus `Field`, `ErrorBox` (with `onRetry`), `EmptyState`, `Loading`, `Amount`, `Points`, `Section` and `PageHeader`.
+  - Use the icons in `components/Icon.tsx`; no emoji as icons.
+  - Format money with `money()` / `tnd()` (English separators, "DT").
+  - Pass a page heading through `<Shell title intro>`. Sub-pages also pass `back={{ href, label }}`, and a page's single primary action goes in `actions`.
+- Everyday information architecture (2026-12-06, D35–D40):
+  - Five destinations only: Home, Pay, Save, Missions, History. Every other user page is reached from Home, History or My account. Do not add a tab per backend capability.
+  - One objective per page. Upload (`/merchant/records/add`), review (`/merchant/records/review#<import>`), history (`/merchant/records`) and record detail (`/merchant/records/item#<event>`) are separate pages.
+- Ids travel in the URL hash, because routes are static. Read the hash with `useHash()` / `useHashNumber(prefix)` from `lib/records.ts` (`useSyncExternalStore`), never by calling setState in an effect. The React lint rule `react-hooks/set-state-in-effect` is on.
+- History, verification and payment labels come from `GET /history[/{id}]` (`services/history.py`). The UI never derives verification, never shows confidence on everyday pages, and never shows an invoice as money out.
+- The review page (`components/DocumentReview.tsx`):
+  - Sends only real changes: values are compared after `parseDt`, so "24" and "24.000" are the same.
+  - Then `PUT /imports/{id}/payment` for invoices, then confirms once.
+  - Drafts live in sessionStorage (`inclusion.review-draft.<id>`).
+  - `ImportReview` survives only as the embedded "Technical view" for export lines.
 
 ### 11.7 Tests and gotchas
 
@@ -290,6 +310,9 @@ Also implemented: `GET /partners` (connector availability, linked account), `GET
 - Tailwind 4 preflight strips pointer cursors and the native file-picker button styling; `frontend/app/globals.css` restores them. Keep that block, or buttons look unclickable.
 - Unset `JWT_SECRET` → a random secret per process, so `--reload` invalidates tokens.
 - `pip install -e .` is not set up (flat layout); install with `pip install -r requirements.lock.txt`.
+- Browser checks (Playwright as a library):
+  - Next 16 keeps the previous route mounted but hidden after client navigation, so select `h1:visible` / `main:visible`.
+  - `route.fetch` forwarding drops multipart file bodies (uploads arrive as "Empty file"). Point the page's `fetch` at the test backend with an init script, and use `route.continue()` to delay or `route.fulfill()` to inject failures (with an `access-control-allow-origin` header).
 
 ## 12. Phase 2 (Grow) — engineering rules and as built
 
@@ -328,9 +351,25 @@ Status per milestone and the verified commands are in PROGRESS.md. This section 
 - `services/access/`: `summary.py` (allowlisted `ProgressSummary`, ≤ 3 indicators, one next step), `reports.py` (scope items, scope-filtered partner report, rule codes stripped, HTML rendering), `requests.py` (partner access requests, lazy `sweep` for expiry, approve → snapshot + scoped grant), `analyst.py` (purpose-bound cases ≤ 8 h, every read audited, denials audited and committed before raising).
 - `services/seed_phase2.py`: idempotent, non-destructive seed (system funding account, sponsor pool 10,000 DT, campaigns, templates, directory accounts, user wallets A 300 DT / B 150 DT, unverified Institution C, analyst/sponsor/demo-admin users). `scripts/seed_demo.py` runs Phase 1 then Phase 2 seed.
 
+**Everyday records (D37–D40).**
+- `services/history.py` is a read model over canonical events, wallet transfers and savings movements. It folds parcel rows into their payout, never shows invoices as money out, and turns verification into words. It recomputes nothing.
+- `app/api/routes_history.py` holds `/history`, `/history/{id}`, `/history/{id}/correction` (a low-severity `MERCHANT_CORRECTION_REQUEST` flag, dismissable, excluded from the summary's "check records" count) and `/documents/{id}/file` (owner only, path-checked, audited).
+- In `services/ingestion/importer.py`:
+  - `detect_source_kind` handles `source_kind=auto`.
+  - Duplicate means only that an earlier import of the same file was confirmed. Unconfirmed imports are cancelled and the stored file is read again. `confirm` refuses a second confirmed import of the same document.
+  - `set_invoice_payment` handles paid, partial and unpaid. A declared or changed payment is a self-reported correction.
+  - `issuer_name` is editable, and a change drops the registry match.
+  - `FIELD_ALIASES` clears `document_date` / `total_millimes` errors when the row field is corrected.
+  - A value that parses to the current one is not a correction.
+  - D41, in `services/ingestion/documents.py`: `_partial_payment_row` handles a partly paid invoice. The paid amount comes from `amount_paid_text`, else the document's `payment` lines, else total minus `balance_due_text`, and is cross-checked against the balance. The row is created only when 0 < paid < total and a payment date is readable. It is document evidence, not a correction.
+- Tests: `tests/test_ux_records.py`.
+
 **Routers** (`app/api/`): `routes_wallet.py`, `routes_savings.py`, `routes_missions.py` (missions, rewards, learn), `routes_access.py` (progress summary, consent, institution access requests, analyst), `routes_admin.py` (sponsor campaigns, demo operator). `routes_records.py` exposes `query_transactions` and `coverage_for` so the analyst endpoints reuse the owner logic. `routes_passports.py`: institution reads now return `report` (scope-filtered), never the raw snapshot `payload`.
 
-**Frontend.** Role homes in `lib/api.ts` `ROLE_HOME`; role navigation in `components/Shell.tsx`. Ordinary user: `/merchant` (Home), `/merchant/pay`, `/merchant/save`, `/merchant/missions`, `/merchant/learn`, `/merchant/progress`, `/merchant/profile`, secondary `/merchant/report` (the former Phase 1 dashboard), plus the Phase 1 pages reached from Profile/Progress. Others: `/analyst`, `/institution`, `/sponsor`, `/demo`, `/reviewer`. Reused Phase 1 components: `AnalyticsView` from `components/Assessment.tsx` (analyst page and `/merchant/report`) and `ScorePanel`, `EvidencePanel`, `MonthlyChart`/table in `components/PartnerReport.tsx`; the Home card is `components/Progress.tsx`.
+**Frontend.** Role homes in `lib/api.ts` `ROLE_HOME`; role navigation in `components/Shell.tsx`.
+- Ordinary user, tabs: `/merchant` (Home), `/merchant/pay`, `/merchant/save`, `/merchant/missions`, `/merchant/records` (History).
+- Flow pages: `/merchant/records/add|review|item`, `/merchant/rewards`, `/merchant/learn`.
+- Secondary pages: `/merchant/progress`, `/merchant/profile` (My account), `/merchant/report` (the former Phase 1 dashboard), `/merchant/sources` (partner connections and missing months), `/merchant/transactions` (detailed records), `/merchant/reviews`, `/merchant/passport`. Others: `/analyst`, `/institution`, `/sponsor`, `/demo`, `/reviewer`. Reused Phase 1 components: `AnalyticsView` from `components/Assessment.tsx` (analyst page and `/merchant/report`) and `ScorePanel`, `EvidencePanel`, `MonthlyChart`/table in `components/PartnerReport.tsx`; the Home card is `components/Progress.tsx`.
 
 **Conventions and gotchas.**
 - Money endpoints that create value (`/wallet/transfers`, refunds, savings deposit/withdraw, demo scenarios) require an `Idempotency-Key` header; `postIdem` in `lib/api.ts` generates and reuses it.
@@ -339,3 +378,90 @@ Status per milestone and the verified commands are in PROGRESS.md. This section 
 - Analytics windows: `default_window` is the 12 complete months before the as-of month, so a payment made today is outside it. Tests that check a new wallet sale query `/analytics` with an explicit `from`/`to`/`as_of`.
 - Tests: `tests/phase2_helpers.py` (role logins, `post_key`, `pay`, `advance` via demo_admin, `top_up`, `walk`). `conftest.reset_db` seeds Phase 1 and Phase 2. Advance time only through the demo-admin endpoint, never by patching the clock in API tests.
 - Run `python -m ruff check .` from `backend/` (not just `app tests scripts`): it also lints Alembic migrations.
+
+## 13. Phase 3 (Empower) — engineering rules and as built (2026-12-06)
+
+Spec: PHASE_3.md. Decisions: PROGRESS.md D42–D47. Status and real evaluation results: PROGRESS.md "Phase 3".
+
+### 13.1 Invariants
+- **Voice is self-reported evidence.**
+  - Source kind `voice_entry`, tier `VOICE_SELF_REPORTED`, base 30. `VOICE_SOURCE_CONFIDENCE` can only lower it: `self_reported_base` is clamped in `assess_evidence`.
+  - It is never in `VERIFIED_SOURCE_KINDS`. User confirmation is review, not verification.
+  - Voice never touches wallet or savings balances, mission events or rewards.
+- **Learning never feeds the assessment.** It never touches evidence confidence or other missions. Points are the existing ledger points (XP = "pts").
+- **AI extracts; the deterministic code decides.** `voice/validate.py` decides what blocks an entry. `learn/challenge.py` grades answers and credits days. Answer keys and explanations never leave the server before an answer.
+- **Secrets and data:** never log audio, transcripts or keys. Audio is sent inline (no Files API, so no provider objects to delete) and never stored. Cancelling a draft clears its transcript.
+
+### 13.2 Voice pipeline
+1. **Browser** (`app/merchant/voice/page.tsx`):
+   - `getUserMedia` is called only on press. The MIME type is picked at runtime: `audio/webm;codecs=opus` → `audio/webm` → `audio/ogg;codecs=opus` → `audio/mp4…`.
+   - Recording stops automatically at 60 s.
+   - Tracks are released on stop, cancel and unmount; the upload is aborted on cancel.
+   - Error names map to plain messages: NotAllowed/Security → blocked; NotFound/Overconstrained → no microphone; NotReadable/Abort → microphone busy; others → unsupported; an insecure context has its own message.
+   - Audio-file upload is the fallback.
+2. **`POST /voice/extract`**
+   - Rate limit (`VOICE_RATE_LIMIT_PER_HOUR`).
+   - `voice/audio.check`: the container is sniffed from the bytes (WebM, Ogg, MP4/M4A, WAV, MP3, ADTS-AAC), with a 2 KB minimum and a 10 MB maximum.
+   - Duration is read from the WAV `data`/byte rate, the Ogg Opus final granule, the MP4 `mvhd`, or the WebM `0x4489` element × TimecodeScale. When it cannot be read (Chrome WebM), the bound is `VOICE_UNKNOWN_DURATION_MAX_BYTES`, 2 MB.
+3. **`GeminiVoiceExtractor`** (google-genai 3.7.0, same style as the document extractor):
+   - Contents are `[Part.from_bytes(audio, mime), capture-date context]`; the system prompt is `VOICE_SYSTEM_PROMPT`.
+   - The response schema is `wire_schema(VoiceExtraction)` (value constraints stripped), at temperature 0, followed by strict Pydantic validation.
+   - A 429 becomes `ProviderUnavailable(code="provider_busy")`; other 4xx become `ProviderBadResponse`. Without Gemini, `UnavailableVoiceExtractor` returns 503.
+   - `extract_text()` exists only for `scripts/voice_eval.py --text`.
+4. **Draft** (`VoiceDraft.entries`: one entry per activity with a stable `entry_id` and an `original` snapshot):
+   - `validate.new_entry` → `normalize`: direction from kind; payment kinds become `not_applicable`; the third value of paid/outstanding/total is filled only when the other two are known.
+   - `suggest_date`: the Africa/Tunis capture date from the real clock, marked `date_suggested`.
+5. **`validate.check` codes** (the UI translates them):
+   - `kind_unknown`, `direction_unknown`, `amount_missing`
+   - `amount_unit`: ألف/مليون/alf/million without an explicit unit
+   - `amount_doubt`: ولا / ou bien / مانيش متأكد / ?
+   - `status_unknown`: sale, purchase or expense without paid/unpaid/partial
+   - `partial_incomplete`, `partial_mismatch`
+   - `date_missing`, `date_invalid`, `date_future`, `date_unconfirmed`
+
+   `amount_confirmed` is set by the user ticking "yes, it is X DT" or by changing the amount; `date_confirmed` by ticking "it was today" or changing the date.
+6. **`GET /voice/drafts/{id}`** adds, for pending entries:
+   - `duplicates`: same amount (total or paid), ±2 days, compatible flow, excluding this draft's own events. Only the user can mark "same thing, don't add".
+   - `obligations` (supplier payments): open bills sorted by closeness of the outstanding amount. The user picks one or none.
+7. **`POST /voice/drafts/{id}/confirm`**
+   - The idempotency key is stored as `ImportBatch.idempotency_key` (`source_kind="voice"`), so a replay returns the same batch.
+   - Edits are merged and re-checked on the server; any blocking issue gives 422 `entries_incomplete` with per-entry codes and posts nothing.
+   - One `ImportRow` (`voice_activity`, `corrected_fields`) is written per selected entry, posted through `Poster` (namespace `voice`, ref `<draft>:<entry>[:paid|:owed]`), then `run_portfolio_rules`.
+   - Unselected entries stay pending; `removed` is explicit; the draft becomes `confirmed` when nothing is pending.
+8. **Category mapping (D43):** analytics sets unchanged.
+   - Sale: paid → `cash_sale`; unpaid → `credit_sale`, non-cash, documented; partial → both.
+   - Customer payment → `cash_sale`.
+   - Purchase/expense: paid → `operating_expense`; unpaid/partial → `rec.post_supplier_invoice`, an obligation plus the paid part allocated.
+   - Supplier payment → `supplier_payment`, allocated with `poster.allocate_payment` only to a chosen obligation of the same merchant.
+   - Deposit → `customer_advance`. Loan in/out → `financing_proceeds` / `loan_repayment`. Savings → `external_savings`. Transfer → `p2p_transfer_in`/`_out`. Other → `other_inflow`/`_outflow`.
+9. **History** (`services/history.py`): source label "Your voice recording, confirmed by you". `credit_sale` is type `receivable` ("Customer has not paid yet"); `external_savings` is type `savings`.
+
+### 13.3 Learning challenge
+- **Seed:** `seed_phase3` → `challenge.seed_lessons` loads `app/data/learning_seed_v1.json`, an exact copy of the root `LEARNING_SEED.json` (a test fails if they differ).
+  - It validates 30 days, three distinct options, a valid correct ID and both locales.
+  - It inserts missing `(code, version)` rows only and never edits stored rows.
+- **Enrollment** (`POST /learn/enroll`): requires the campaign `DEMO-LEARN30` to be live. It creates the `UserMission` (template `LEARN_30_DAY`, `period_key="cycle:1"`) and the `LearningEnrollment` (unique per user and campaign; `curriculum_version` pinned).
+- **Day rules:**
+  - `local = wallet.clock.local_date(clock.now(db))`: Africa/Tunis, with the demo offset only through `/admin/demo/advance-clock` (demo admin, demo mode).
+  - The assigned lesson is `lessons[completed_days]`. A different `lesson_code` gives 409 `wrong_lesson`. The browser cannot send dates, XP or owner fields (`extra="forbid"`).
+- **Answering:**
+  - A wrong answer records an attempt and returns the lesson text as a hint; there is no explanation and no penalty.
+  - A correct answer inserts a `LearningCompletion` (unique per enrollment+date and enrollment+lesson; an IntegrityError means already credited), then a conditional `UPDATE completed_days = n WHERE completed_days = n-1`.
+  - Then `issue_points(key="learn30:<enrollment>:day:<n>", 10)`.
+  - At 30, `missions.complete` grants the cash reward: `grant_cash`, key `um:<id>:cash`, budget reservation, pool payout. An unfunded reward is retried by `_retry_unfunded` on `GET /learn/today` and paid once.
+  - The idempotency key is unique per user in `LearningAttempt`; a replay returns `replayed`.
+- **Practice:** grades and records a `practice` attempt; no completion, no points.
+- **Demo shortcut:** `POST /admin/demo/learning-progress` (demo admin, demo mode) fills up to 29 earlier dates with `demo_seeded=True` and the same point keys. Day 30 can only be answered in the app.
+- **Badges:** the rewards summary adds `learn_7/14/21/30`. No new dense analytics for ordinary users.
+
+### 13.4 Frontend (Phase 3)
+- Locale: `lib/i18n.ts` (`useLocale` via `useSyncExternalStore` + `localStorage`, `t()`, `pick()`); `components/Locale.tsx` (`LocaleSwitch`, `LocaleFrame` with `lang`/`dir`).
+- Arabic uses the system Arabic fonts with line height 1.7, and amounts stay LTR (`globals.css`). Prefer logical classes (`ps-`, `pe-`, `end-`, `text-start`) in RTL-capable components.
+- `components/LearnQuestion.tsx`: one question, three radio cards, the server's feedback, "try again" clears the choice. `components/VoiceReview.tsx`: cards and server codes translated, drafts in `sessionStorage` (`inclusion.voice-draft.<id>`).
+- Shared kit tweaks: `Section` headers and `buttonCls` now wrap, which keeps 200% text inside 390 px.
+
+### 13.5 Tests, evaluation, gotchas
+- `tests/test_phase3_voice.py`: 13 tests with a stub extractor (monkeypatch `app.api.routes_voice.get_voice_extractor`). `tests/test_phase3_learning.py`: 9 tests. `conftest.reset_db` also runs `seed_phase3`.
+- `scripts/voice_eval.py --text | --audio …` calls the live model. Stub tests and text fixtures are **not** evidence of Tunisian speech accuracy.
+- Browser tests of recording: launch Chromium with `--use-fake-ui-for-media-stream --use-fake-device-for-media-stream --use-file-for-fake-audio-capture=<16-bit PCM WAV>`. Without the fake UI flag, headless Chromium returns `NotSupportedError` (not `NotAllowedError`).
+- A cash reward payout posts a non-revenue `incentive_reward` record, so tests of "no score effect" must use an account that already has records.

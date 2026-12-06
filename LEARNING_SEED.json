@@ -1,0 +1,1060 @@
+{
+  "version": "v1",
+  "locales": [
+    "fr",
+    "ar-TN"
+  ],
+  "note": "Original fictional education examples; review Tunisian Arabic with native speakers. Server-only answer keys. Never serve this complete JSON to clients.",
+  "lessons": [
+    {
+      "id": "learn-v1-01",
+      "day": 1,
+      "topic": "money",
+      "lesson": {
+        "fr": "Un dinar tunisien vaut 1 000 millimes.",
+        "ar-TN": "الدينار فيه ألف مليم."
+      },
+      "question": {
+        "fr": "Combien de millimes valent 2,500 DT ?",
+        "ar-TN": "دينارين ونص قداش بالمليم؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "250",
+          "ar-TN": "250"
+        },
+        {
+          "id": "b",
+          "fr": "25 000",
+          "ar-TN": "25000"
+        },
+        {
+          "id": "c",
+          "fr": "2 500",
+          "ar-TN": "2500"
+        }
+      ],
+      "correct_option_id": "c",
+      "explanation": {
+        "fr": "Un dinar tunisien vaut 1 000 millimes. Réponse : 2 500.",
+        "ar-TN": "الدينار فيه ألف مليم. الإجابة: 2500."
+      }
+    },
+    {
+      "id": "learn-v1-02",
+      "day": 2,
+      "topic": "budget",
+      "lesson": {
+        "fr": "Un budget compare les entrées et les sorties d’argent.",
+        "ar-TN": "الميزانية تعاونك تعرف قداش دخل وخرج فلوس."
+      },
+      "question": {
+        "fr": "Tu reçois 300 DT et dépenses 220 DT. Combien reste-t-il ?",
+        "ar-TN": "دخلولك 300 دينار وصرفت 220. قداش بقالك؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "520 DT",
+          "ar-TN": "520 دينار"
+        },
+        {
+          "id": "b",
+          "fr": "80 DT",
+          "ar-TN": "80 دينار"
+        },
+        {
+          "id": "c",
+          "fr": "120 DT",
+          "ar-TN": "120 دينار"
+        }
+      ],
+      "correct_option_id": "b",
+      "explanation": {
+        "fr": "Un budget compare les entrées et les sorties d’argent. Réponse : 80 DT.",
+        "ar-TN": "الميزانية تعاونك تعرف قداش دخل وخرج فلوس. الإجابة: 80 دينار."
+      }
+    },
+    {
+      "id": "learn-v1-03",
+      "day": 3,
+      "topic": "expenses",
+      "lesson": {
+        "fr": "Noter les petites dépenses permet de voir leur total.",
+        "ar-TN": "حتى المصاريف الصغيرة تتجمع."
+      },
+      "question": {
+        "fr": "Tu dépenses 3 DT chaque jour pendant 7 jours. Quel est le total ?",
+        "ar-TN": "تصرف 3 دنانير كل نهار مدة 7 أيام. قداش المجموع؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "21 DT",
+          "ar-TN": "21 دينار"
+        },
+        {
+          "id": "b",
+          "fr": "10 DT",
+          "ar-TN": "10 دنانير"
+        },
+        {
+          "id": "c",
+          "fr": "30 DT",
+          "ar-TN": "30 دينار"
+        }
+      ],
+      "correct_option_id": "a",
+      "explanation": {
+        "fr": "Noter les petites dépenses permet de voir leur total. Réponse : 21 DT.",
+        "ar-TN": "حتى المصاريف الصغيرة تتجمع. الإجابة: 21 دينار."
+      }
+    },
+    {
+      "id": "learn-v1-04",
+      "day": 4,
+      "topic": "needs",
+      "lesson": {
+        "fr": "Priorise les dépenses indispensables avant les achats facultatifs.",
+        "ar-TN": "كي الميزانية محدودة، الحاجات الأساسية قبل الكماليات."
+      },
+      "question": {
+        "fr": "Ton budget est limité. Quelle dépense faut-il généralement prioriser ?",
+        "ar-TN": "فلوسك محدودة. شنوة أولى؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Un nouvel accessoire décoratif",
+          "ar-TN": "زينة جديدة"
+        },
+        {
+          "id": "b",
+          "fr": "Une sortie de loisir facultative",
+          "ar-TN": "خرجة للترفيه"
+        },
+        {
+          "id": "c",
+          "fr": "La nourriture nécessaire",
+          "ar-TN": "الماكلة اللازمة"
+        }
+      ],
+      "correct_option_id": "c",
+      "explanation": {
+        "fr": "Priorise les dépenses indispensables avant les achats facultatifs. Réponse : La nourriture nécessaire.",
+        "ar-TN": "كي الميزانية محدودة، الحاجات الأساسية قبل الكماليات. الإجابة: الماكلة اللازمة."
+      }
+    },
+    {
+      "id": "learn-v1-05",
+      "day": 5,
+      "topic": "reserve",
+      "lesson": {
+        "fr": "Une réserve aide à faire face aux imprévus.",
+        "ar-TN": "فلوس الطوارئ تعاونك وقت تصير حاجة موش في الحسبان."
+      },
+      "question": {
+        "fr": "À quoi sert principalement une réserve d’urgence ?",
+        "ar-TN": "علاش نخلّيو فلوس للطوارئ؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Garantir l’obtention d’un crédit",
+          "ar-TN": "باش نضمنو قرض"
+        },
+        {
+          "id": "b",
+          "fr": "Couvrir une dépense imprévue nécessaire",
+          "ar-TN": "لمصاريف ضرورية موش متوقعة"
+        },
+        {
+          "id": "c",
+          "fr": "Acheter plus chaque semaine",
+          "ar-TN": "باش نشريو أكثر كل جمعة"
+        }
+      ],
+      "correct_option_id": "b",
+      "explanation": {
+        "fr": "Une réserve aide à faire face aux imprévus. Réponse : Couvrir une dépense imprévue nécessaire.",
+        "ar-TN": "فلوس الطوارئ تعاونك وقت تصير حاجة موش في الحسبان. الإجابة: لمصاريف ضرورية موش متوقعة."
+      }
+    },
+    {
+      "id": "learn-v1-06",
+      "day": 6,
+      "topic": "business",
+      "lesson": {
+        "fr": "Séparer argent personnel et professionnel facilite le suivi.",
+        "ar-TN": "فرّق بين فلوس الحانوت وفلوس الدار باش تعرف حساباتك."
+      },
+      "question": {
+        "fr": "Une boutique reçoit 200 DT de ventes. Que faire pour suivre son activité ?",
+        "ar-TN": "حانوت باع بـ200 دينار. كيفاش يسجّلهم؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Noter cette somme comme recette de la boutique",
+          "ar-TN": "كمداخيل متاع الحانوت"
+        },
+        {
+          "id": "b",
+          "fr": "La mélanger sans trace avec l’argent personnel",
+          "ar-TN": "يخلطهم بفلوس الدار بلا تسجيل"
+        },
+        {
+          "id": "c",
+          "fr": "La compter automatiquement comme bénéfice net",
+          "ar-TN": "يحسبهم الكل ربح صافي"
+        }
+      ],
+      "correct_option_id": "a",
+      "explanation": {
+        "fr": "Séparer argent personnel et professionnel facilite le suivi. Réponse : Noter cette somme comme recette de la boutique.",
+        "ar-TN": "فرّق بين فلوس الحانوت وفلوس الدار باش تعرف حساباتك. الإجابة: كمداخيل متاع الحانوت."
+      }
+    },
+    {
+      "id": "learn-v1-07",
+      "day": 7,
+      "topic": "planning",
+      "lesson": {
+        "fr": "Prévoir les dépenses à venir aide à éviter les mauvaises surprises.",
+        "ar-TN": "حضّر للمصاريف اللي جاية قبل وقتها."
+      },
+      "question": {
+        "fr": "Une facture de 60 DT arrive la semaine prochaine. Quelle action aide à s’y préparer ?",
+        "ar-TN": "عندك فاتورة بـ60 دينار الجمعة الجاية. شنوة ينجم يعاونك؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Ignorer la facture jusqu’à son échéance",
+          "ar-TN": "تتجاهل الفاتورة"
+        },
+        {
+          "id": "b",
+          "fr": "Compter 60 DT comme un revenu",
+          "ar-TN": "تحسب 60 دينار مدخول"
+        },
+        {
+          "id": "c",
+          "fr": "Réserver 60 DT si possible",
+          "ar-TN": "تخلّي 60 دينار على جنب إذا تنجم"
+        }
+      ],
+      "correct_option_id": "c",
+      "explanation": {
+        "fr": "Prévoir les dépenses à venir aide à éviter les mauvaises surprises. Réponse : Réserver 60 DT si possible.",
+        "ar-TN": "حضّر للمصاريف اللي جاية قبل وقتها. الإجابة: تخلّي 60 دينار على جنب إذا تنجم."
+      }
+    },
+    {
+      "id": "learn-v1-08",
+      "day": 8,
+      "topic": "wallet",
+      "lesson": {
+        "fr": "Un portefeuille numérique permet de consulter un solde et des transactions.",
+        "ar-TN": "المحفظة الرقمية تورّيك رصيدك وحركات فلوسك."
+      },
+      "question": {
+        "fr": "Avant d’envoyer 40 DT, quelle vérification est utile ?",
+        "ar-TN": "قبل ما تبعث 40 دينار شنوة تتثبّت؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Seulement le nom de son propre compte",
+          "ar-TN": "كان اسم حسابك"
+        },
+        {
+          "id": "b",
+          "fr": "Le destinataire, le montant et le solde disponible",
+          "ar-TN": "شكون باش يتسلّم وقداش والرصيد"
+        },
+        {
+          "id": "c",
+          "fr": "Seulement la couleur de l’application",
+          "ar-TN": "كان لون التطبيق"
+        }
+      ],
+      "correct_option_id": "b",
+      "explanation": {
+        "fr": "Un portefeuille numérique permet de consulter un solde et des transactions. Réponse : Le destinataire, le montant et le solde disponible.",
+        "ar-TN": "المحفظة الرقمية تورّيك رصيدك وحركات فلوسك. الإجابة: شكون باش يتسلّم وقداش والرصيد."
+      }
+    },
+    {
+      "id": "learn-v1-09",
+      "day": 9,
+      "topic": "receipt",
+      "lesson": {
+        "fr": "Un reçu peut aider à retrouver une opération.",
+        "ar-TN": "الوصل يعاونك تلقى عملية الدفع من بعد."
+      },
+      "question": {
+        "fr": "Après un paiement numérique, quel élément garder ?",
+        "ar-TN": "بعد ما تخلّص رقميا شنوة تحتفظ بيه؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "La référence ou le reçu de paiement",
+          "ar-TN": "مرجع العملية ولا الوصل"
+        },
+        {
+          "id": "b",
+          "fr": "Le code PIN dans une note publique",
+          "ar-TN": "الكود السري في ورقة للناس الكل"
+        },
+        {
+          "id": "c",
+          "fr": "Le mot de passe du commerçant",
+          "ar-TN": "كلمة السر متاع التاجر"
+        }
+      ],
+      "correct_option_id": "a",
+      "explanation": {
+        "fr": "Un reçu peut aider à retrouver une opération. Réponse : La référence ou le reçu de paiement.",
+        "ar-TN": "الوصل يعاونك تلقى عملية الدفع من بعد. الإجابة: مرجع العملية ولا الوصل."
+      }
+    },
+    {
+      "id": "learn-v1-10",
+      "day": 10,
+      "topic": "pin",
+      "lesson": {
+        "fr": "Le code PIN est personnel et doit rester secret.",
+        "ar-TN": "الكود السري متاعك ما تعطيه لحتى حد."
+      },
+      "question": {
+        "fr": "Quelqu’un demande ton code PIN pour t’aider. Que faire ?",
+        "ar-TN": "واحد طلب الكود السري باش يعاونك. شنوة تعمل؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Le donner si la personne insiste",
+          "ar-TN": "تعطيهولو كان يلحّ"
+        },
+        {
+          "id": "b",
+          "fr": "Le publier dans un groupe privé",
+          "ar-TN": "تحطو في مجموعة خاصة"
+        },
+        {
+          "id": "c",
+          "fr": "Ne pas le communiquer",
+          "ar-TN": "ما تعطيهولوش"
+        }
+      ],
+      "correct_option_id": "c",
+      "explanation": {
+        "fr": "Le code PIN est personnel et doit rester secret. Réponse : Ne pas le communiquer.",
+        "ar-TN": "الكود السري متاعك ما تعطيه لحتى حد. الإجابة: ما تعطيهولوش."
+      }
+    },
+    {
+      "id": "learn-v1-11",
+      "day": 11,
+      "topic": "otp",
+      "lesson": {
+        "fr": "Un code de confirmation reçu par SMS peut autoriser une opération.",
+        "ar-TN": "كود SMS ينجم يأكّد عملية مالية."
+      },
+      "question": {
+        "fr": "Un inconnu demande ton code SMS de paiement. Que faire ?",
+        "ar-TN": "غريب طلب كود SMS متاع الدفع. شنوة تعمل؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Envoyer la moitié du code",
+          "ar-TN": "تبعتلو نص الكود"
+        },
+        {
+          "id": "b",
+          "fr": "Refuser et vérifier via un canal officiel",
+          "ar-TN": "ما تعطيهولوش وتتثبّت من قناة رسمية"
+        },
+        {
+          "id": "c",
+          "fr": "Envoyer le code pour confirmer son identité",
+          "ar-TN": "تبعتلو الكود باش يأكّد هويتك"
+        }
+      ],
+      "correct_option_id": "b",
+      "explanation": {
+        "fr": "Un code de confirmation reçu par SMS peut autoriser une opération. Réponse : Refuser et vérifier via un canal officiel.",
+        "ar-TN": "كود SMS ينجم يأكّد عملية مالية. الإجابة: ما تعطيهولوش وتتثبّت من قناة رسمية."
+      }
+    },
+    {
+      "id": "learn-v1-12",
+      "day": 12,
+      "topic": "phishing",
+      "lesson": {
+        "fr": "Un lien reçu par message peut imiter une institution.",
+        "ar-TN": "لينك في مساج ينجم يكون تحيّل."
+      },
+      "question": {
+        "fr": "Un SMS inconnu annonce un compte bloqué. Quelle réaction est prudente ?",
+        "ar-TN": "مساج من رقم مجهول يقول حسابك تسكّر. شنوة تعمل؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Ouvrir l’application officielle séparément",
+          "ar-TN": "تدخل للتطبيق الرسمي وحدك"
+        },
+        {
+          "id": "b",
+          "fr": "Saisir immédiatement ses identifiants sur le lien",
+          "ar-TN": "تحط معلوماتك في اللينك مباشرة"
+        },
+        {
+          "id": "c",
+          "fr": "Transférer le SMS à tous ses contacts",
+          "ar-TN": "تبعت المساج للناس الكل"
+        }
+      ],
+      "correct_option_id": "a",
+      "explanation": {
+        "fr": "Un lien reçu par message peut imiter une institution. Réponse : Ouvrir l’application officielle séparément.",
+        "ar-TN": "لينك في مساج ينجم يكون تحيّل. الإجابة: تدخل للتطبيق الرسمي وحدك."
+      }
+    },
+    {
+      "id": "learn-v1-13",
+      "day": 13,
+      "topic": "pending",
+      "lesson": {
+        "fr": "Un paiement en attente n’est pas encore confirmé comme réussi.",
+        "ar-TN": "عملية قيد الانتظار موش معناها الدفع تمّ."
+      },
+      "question": {
+        "fr": "L’application indique « en attente ». Que faire avant de payer une seconde fois ?",
+        "ar-TN": "الدفع مازال en attente. قبل ما تعاود تخلّص شنوة تعمل؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Repayer immédiatement",
+          "ar-TN": "تعاود تخلّص توّا"
+        },
+        {
+          "id": "b",
+          "fr": "Effacer l’historique",
+          "ar-TN": "تمسح التاريخ"
+        },
+        {
+          "id": "c",
+          "fr": "Vérifier le statut de la première opération",
+          "ar-TN": "تتثبّت من حالة العملية الأولى"
+        }
+      ],
+      "correct_option_id": "c",
+      "explanation": {
+        "fr": "Un paiement en attente n’est pas encore confirmé comme réussi. Réponse : Vérifier le statut de la première opération.",
+        "ar-TN": "عملية قيد الانتظار موش معناها الدفع تمّ. الإجابة: تتثبّت من حالة العملية الأولى."
+      }
+    },
+    {
+      "id": "learn-v1-14",
+      "day": 14,
+      "topic": "dispute",
+      "lesson": {
+        "fr": "En cas de problème, conserve la référence et contacte le service officiel.",
+        "ar-TN": "كان تصير مشكلة احتفظ بالمرجع واتصل بالخدمة الرسمية."
+      },
+      "question": {
+        "fr": "Tu vois un paiement que tu ne reconnais pas. Quelle action est utile ?",
+        "ar-TN": "لقيت دفعة ما تعرفهاش. شنوة تعمل؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Attendre sans vérifier",
+          "ar-TN": "تستنى بلا ما تتثبّت"
+        },
+        {
+          "id": "b",
+          "fr": "Signaler rapidement via le service officiel",
+          "ar-TN": "تبلّغ بسرعة عبر الخدمة الرسمية"
+        },
+        {
+          "id": "c",
+          "fr": "Publier tous tes identifiants",
+          "ar-TN": "تنشر معلومات الدخول الكل"
+        }
+      ],
+      "correct_option_id": "b",
+      "explanation": {
+        "fr": "En cas de problème, conserve la référence et contacte le service officiel. Réponse : Signaler rapidement via le service officiel.",
+        "ar-TN": "كان تصير مشكلة احتفظ بالمرجع واتصل بالخدمة الرسمية. الإجابة: تبلّغ بسرعة عبر الخدمة الرسمية."
+      }
+    },
+    {
+      "id": "learn-v1-15",
+      "day": 15,
+      "topic": "saving",
+      "lesson": {
+        "fr": "Épargner signifie mettre de l’argent de côté.",
+        "ar-TN": "الادخار هو إنك تخلّي شوية فلوس على جنب."
+      },
+      "question": {
+        "fr": "Tu mets 20 DT de côté chaque mois pendant 5 mois. Sans intérêt ni retrait, combien as-tu ?",
+        "ar-TN": "تحط 20 دينار كل شهر مدة 5 شهور، بلا فوائد ولا سحب. قداش عندك؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "100 DT",
+          "ar-TN": "100 دينار"
+        },
+        {
+          "id": "b",
+          "fr": "25 DT",
+          "ar-TN": "25 دينار"
+        },
+        {
+          "id": "c",
+          "fr": "120 DT",
+          "ar-TN": "120 دينار"
+        }
+      ],
+      "correct_option_id": "a",
+      "explanation": {
+        "fr": "Épargner signifie mettre de l’argent de côté. Réponse : 100 DT.",
+        "ar-TN": "الادخار هو إنك تخلّي شوية فلوس على جنب. الإجابة: 100 دينار."
+      }
+    },
+    {
+      "id": "learn-v1-16",
+      "day": 16,
+      "topic": "irregular",
+      "lesson": {
+        "fr": "Une épargne flexible peut convenir aux revenus irréguliers.",
+        "ar-TN": "اللي مدخولو يتبدل ينجم يدخر حسب الموسم."
+      },
+      "question": {
+        "fr": "Un agriculteur gagne surtout à la récolte. Quelle approche est adaptée ?",
+        "ar-TN": "فلاح مدخولو أكثر وقت الصابة. شنوة أنسب طريقة؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Emprunter pour respecter un objectif arbitraire",
+          "ar-TN": "يتسلف باش يكمل هدف مفروض"
+        },
+        {
+          "id": "b",
+          "fr": "Ignorer toutes les dépenses hors saison",
+          "ar-TN": "يتجاهل مصاريف باقي العام"
+        },
+        {
+          "id": "c",
+          "fr": "Épargner selon les recettes et les dépenses nécessaires",
+          "ar-TN": "يدخر حسب المدخول والمصاريف اللازمة"
+        }
+      ],
+      "correct_option_id": "c",
+      "explanation": {
+        "fr": "Une épargne flexible peut convenir aux revenus irréguliers. Réponse : Épargner selon les recettes et les dépenses nécessaires.",
+        "ar-TN": "اللي مدخولو يتبدل ينجم يدخر حسب الموسم. الإجابة: يدخر حسب المدخول والمصاريف اللازمة."
+      }
+    },
+    {
+      "id": "learn-v1-17",
+      "day": 17,
+      "topic": "goal",
+      "lesson": {
+        "fr": "Un objectif d’épargne doit être réaliste et adapté au budget.",
+        "ar-TN": "هدف الادخار يلزم يناسب ميزانيتك."
+      },
+      "question": {
+        "fr": "Il te reste 30 DT après les dépenses nécessaires. Quel objectif est plus prudent ?",
+        "ar-TN": "بعد المصاريف اللازمة بقالك 30 دينار. شنوة أحرص؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Ne pas payer les dépenses essentielles",
+          "ar-TN": "ما تخلّصش المصاريف الأساسية"
+        },
+        {
+          "id": "b",
+          "fr": "Mettre de côté une partie abordable des 30 DT",
+          "ar-TN": "تدخر جزء تنجم عليه من الـ30"
+        },
+        {
+          "id": "c",
+          "fr": "Épargner 100 DT sans autre ressource",
+          "ar-TN": "تدخر 100 دينار بلا مورد آخر"
+        }
+      ],
+      "correct_option_id": "b",
+      "explanation": {
+        "fr": "Un objectif d’épargne doit être réaliste et adapté au budget. Réponse : Mettre de côté une partie abordable des 30 DT.",
+        "ar-TN": "هدف الادخار يلزم يناسب ميزانيتك. الإجابة: تدخر جزء تنجم عليه من الـ30."
+      }
+    },
+    {
+      "id": "learn-v1-18",
+      "day": 18,
+      "topic": "interest",
+      "lesson": {
+        "fr": "Un intérêt peut augmenter le coût d’un emprunt.",
+        "ar-TN": "الفايدة تنجم تزيد في كلفة القرض."
+      },
+      "question": {
+        "fr": "Un prêt de 500 DT exige 550 DT au total. Quel est le coût supplémentaire indiqué ?",
+        "ar-TN": "قرض 500 دينار وترجّع 550 في المجموع. قداش الزيادة؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "50 DT",
+          "ar-TN": "50 دينار"
+        },
+        {
+          "id": "b",
+          "fr": "500 DT",
+          "ar-TN": "500 دينار"
+        },
+        {
+          "id": "c",
+          "fr": "550 DT",
+          "ar-TN": "550 دينار"
+        }
+      ],
+      "correct_option_id": "a",
+      "explanation": {
+        "fr": "Un intérêt peut augmenter le coût d’un emprunt. Réponse : 50 DT.",
+        "ar-TN": "الفايدة تنجم تزيد في كلفة القرض. الإجابة: 50 دينار."
+      }
+    },
+    {
+      "id": "learn-v1-19",
+      "day": 19,
+      "topic": "fees",
+      "lesson": {
+        "fr": "Le coût d’un service peut inclure des frais.",
+        "ar-TN": "الخدمة المالية تنجم فيها مصاريف."
+      },
+      "question": {
+        "fr": "Un transfert coûte 2 DT de frais, payés en plus des 40 DT envoyés. Quel total est débité ?",
+        "ar-TN": "تبعت 40 دينار وزيد 2 دينار معلوم عليك. قداش يخرج من حسابك؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "38 DT",
+          "ar-TN": "38 دينار"
+        },
+        {
+          "id": "b",
+          "fr": "40 DT",
+          "ar-TN": "40 دينار"
+        },
+        {
+          "id": "c",
+          "fr": "42 DT",
+          "ar-TN": "42 دينار"
+        }
+      ],
+      "correct_option_id": "c",
+      "explanation": {
+        "fr": "Le coût d’un service peut inclure des frais. Réponse : 42 DT.",
+        "ar-TN": "الخدمة المالية تنجم فيها مصاريف. الإجابة: 42 دينار."
+      }
+    },
+    {
+      "id": "learn-v1-20",
+      "day": 20,
+      "topic": "affordability",
+      "lesson": {
+        "fr": "Avant un emprunt, vérifie si les remboursements sont supportables.",
+        "ar-TN": "قبل القرض تثبّت تنجم تخلّص الأقساط ولا لا."
+      },
+      "question": {
+        "fr": "Quel élément comparer avant de s’engager dans un prêt ?",
+        "ar-TN": "قبل ما تاخو قرض شنوة تقارن؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Seulement la publicité du prêteur",
+          "ar-TN": "كان الإشهار"
+        },
+        {
+          "id": "b",
+          "fr": "Les mensualités et l’argent disponible après dépenses nécessaires",
+          "ar-TN": "الأقساط والفلوس الباقية بعد المصاريف اللازمة"
+        },
+        {
+          "id": "c",
+          "fr": "Seulement le montant reçu au départ",
+          "ar-TN": "كان المبلغ اللي باش تاخو"
+        }
+      ],
+      "correct_option_id": "b",
+      "explanation": {
+        "fr": "Avant un emprunt, vérifie si les remboursements sont supportables. Réponse : Les mensualités et l’argent disponible après dépenses nécessaires.",
+        "ar-TN": "قبل القرض تثبّت تنجم تخلّص الأقساط ولا لا. الإجابة: الأقساط والفلوس الباقية بعد المصاريف اللازمة."
+      }
+    },
+    {
+      "id": "learn-v1-21",
+      "day": 21,
+      "topic": "terms",
+      "lesson": {
+        "fr": "Lis le coût total, la durée et les conditions avant de signer.",
+        "ar-TN": "قبل ما تمضي اعرف الكلفة والمدة والشروط."
+      },
+      "question": {
+        "fr": "Une offre affiche une petite mensualité. Que faut-il encore vérifier ?",
+        "ar-TN": "عرض فيه قسط شهري صغير. شنوة زادة لازم تتثبّت؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Le nombre de mensualités, les frais et le total à rembourser",
+          "ar-TN": "عدد الأقساط والمصاريف والمجموع اللي ترجّعو"
+        },
+        {
+          "id": "b",
+          "fr": "Uniquement la première mensualité",
+          "ar-TN": "كان القسط الأول"
+        },
+        {
+          "id": "c",
+          "fr": "Uniquement le logo de l’établissement",
+          "ar-TN": "كان شعار المؤسسة"
+        }
+      ],
+      "correct_option_id": "a",
+      "explanation": {
+        "fr": "Lis le coût total, la durée et les conditions avant de signer. Réponse : Le nombre de mensualités, les frais et le total à rembourser.",
+        "ar-TN": "قبل ما تمضي اعرف الكلفة والمدة والشروط. الإجابة: عدد الأقساط والمصاريف والمجموع اللي ترجّعو."
+      }
+    },
+    {
+      "id": "learn-v1-22",
+      "day": 22,
+      "topic": "invoice",
+      "lesson": {
+        "fr": "Une facture impayée n’est pas une sortie d’argent déjà effectuée.",
+        "ar-TN": "فاتورة ما تخلّصتش موش فلوس خرجت بالفعل."
+      },
+      "question": {
+        "fr": "Tu reçois une facture fournisseur de 200 DT sans la payer. Que représente-t-elle ?",
+        "ar-TN": "جاتك فاتورة fournisseur بـ200 دينار وما خلّصتهاش. شنوة معناها؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Un paiement déjà réalisé",
+          "ar-TN": "دفعة تمت"
+        },
+        {
+          "id": "b",
+          "fr": "Un revenu de 200 DT",
+          "ar-TN": "مدخول بـ200 دينار"
+        },
+        {
+          "id": "c",
+          "fr": "Une obligation à régler",
+          "ar-TN": "دين لازم يتخلّص"
+        }
+      ],
+      "correct_option_id": "c",
+      "explanation": {
+        "fr": "Une facture impayée n’est pas une sortie d’argent déjà effectuée. Réponse : Une obligation à régler.",
+        "ar-TN": "فاتورة ما تخلّصتش موش فلوس خرجت بالفعل. الإجابة: دين لازم يتخلّص."
+      }
+    },
+    {
+      "id": "learn-v1-23",
+      "day": 23,
+      "topic": "partial",
+      "lesson": {
+        "fr": "Un paiement partiel réduit le montant restant dû.",
+        "ar-TN": "كان تخلّص جزء من الفاتورة ينقص اللي عليك."
+      },
+      "question": {
+        "fr": "Une facture de 100 DT est payée à hauteur de 40 DT. Combien reste à payer ?",
+        "ar-TN": "فاتورة 100 دينار خلّصت منها 40. قداش مازال؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "100 DT",
+          "ar-TN": "100 دينار"
+        },
+        {
+          "id": "b",
+          "fr": "60 DT",
+          "ar-TN": "60 دينار"
+        },
+        {
+          "id": "c",
+          "fr": "40 DT",
+          "ar-TN": "40 دينار"
+        }
+      ],
+      "correct_option_id": "b",
+      "explanation": {
+        "fr": "Un paiement partiel réduit le montant restant dû. Réponse : 60 DT.",
+        "ar-TN": "كان تخلّص جزء من الفاتورة ينقص اللي عليك. الإجابة: 60 دينار."
+      }
+    },
+    {
+      "id": "learn-v1-24",
+      "day": 24,
+      "topic": "profit",
+      "lesson": {
+        "fr": "Les ventes ne sont pas automatiquement le bénéfice.",
+        "ar-TN": "المبيعات موش هي الربح الصافي."
+      },
+      "question": {
+        "fr": "Tu vends pour 150 DT et as 90 DT de coûts totaux. Quel bénéfice simple reste ?",
+        "ar-TN": "بعت بـ150 دينار والتكاليف الكل 90. قداش الربح؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "60 DT",
+          "ar-TN": "60 دينار"
+        },
+        {
+          "id": "b",
+          "fr": "150 DT",
+          "ar-TN": "150 دينار"
+        },
+        {
+          "id": "c",
+          "fr": "240 DT",
+          "ar-TN": "240 دينار"
+        }
+      ],
+      "correct_option_id": "a",
+      "explanation": {
+        "fr": "Les ventes ne sont pas automatiquement le bénéfice. Réponse : 60 DT.",
+        "ar-TN": "المبيعات موش هي الربح الصافي. الإجابة: 60 دينار."
+      }
+    },
+    {
+      "id": "learn-v1-25",
+      "day": 25,
+      "topic": "cod",
+      "lesson": {
+        "fr": "Le montant encaissé à la livraison peut être diminué de frais.",
+        "ar-TN": "شركة التوصيل تنجم تنحّي معلومها من الفلوس المقبوضة."
+      },
+      "question": {
+        "fr": "Un livreur encaisse 100 DT et retient 8 DT de frais. Combien reverse-t-il ?",
+        "ar-TN": "شركة التوصيل قبضت 100 دينار ونحّت 8 معلوم. قداش ترجّعلك؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "108 DT",
+          "ar-TN": "108 دينار"
+        },
+        {
+          "id": "b",
+          "fr": "100 DT",
+          "ar-TN": "100 دينار"
+        },
+        {
+          "id": "c",
+          "fr": "92 DT",
+          "ar-TN": "92 دينار"
+        }
+      ],
+      "correct_option_id": "c",
+      "explanation": {
+        "fr": "Le montant encaissé à la livraison peut être diminué de frais. Réponse : 92 DT.",
+        "ar-TN": "شركة التوصيل تنجم تنحّي معلومها من الفلوس المقبوضة. الإجابة: 92 دينار."
+      }
+    },
+    {
+      "id": "learn-v1-26",
+      "day": 26,
+      "topic": "duplicate",
+      "lesson": {
+        "fr": "Plusieurs justificatifs peuvent concerner une seule vente.",
+        "ar-TN": "نفس البيعة تنجم تكون في أكثر من وثيقة."
+      },
+      "question": {
+        "fr": "Une vente de 80 DT figure sur une facture et un relevé de livraison. Combien de ventes distinctes ?",
+        "ar-TN": "بيعة 80 دينار موجودة في فاتورة وفي كشف توصيل. قداش من بيعة؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Une vente de 160 DT",
+          "ar-TN": "بيعة بـ160 دينار"
+        },
+        {
+          "id": "b",
+          "fr": "Une vente de 80 DT",
+          "ar-TN": "بيعة وحدة بـ80 دينار"
+        },
+        {
+          "id": "c",
+          "fr": "Deux ventes de 80 DT",
+          "ar-TN": "بيعتين كل وحدة بـ80"
+        }
+      ],
+      "correct_option_id": "b",
+      "explanation": {
+        "fr": "Plusieurs justificatifs peuvent concerner une seule vente. Réponse : Une vente de 80 DT.",
+        "ar-TN": "نفس البيعة تنجم تكون في أكثر من وثيقة. الإجابة: بيعة وحدة بـ80 دينار."
+      }
+    },
+    {
+      "id": "learn-v1-27",
+      "day": 27,
+      "topic": "loan",
+      "lesson": {
+        "fr": "L’argent emprunté doit être distingué des ventes.",
+        "ar-TN": "فلوس القرض موش مداخيل بيع."
+      },
+      "question": {
+        "fr": "Tu empruntes 300 DT pour acheter du stock. Comment classer cette entrée ?",
+        "ar-TN": "تسلفت 300 دينار باش تشري سلعة. كيفاش تسجلهم؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Un financement à rembourser",
+          "ar-TN": "تمويل لازم ترجّعو"
+        },
+        {
+          "id": "b",
+          "fr": "Une vente de 300 DT",
+          "ar-TN": "بيعة بـ300 دينار"
+        },
+        {
+          "id": "c",
+          "fr": "Un bénéfice commercial",
+          "ar-TN": "ربح تجاري"
+        }
+      ],
+      "correct_option_id": "a",
+      "explanation": {
+        "fr": "L’argent emprunté doit être distingué des ventes. Réponse : Un financement à rembourser.",
+        "ar-TN": "فلوس القرض موش مداخيل بيع. الإجابة: تمويل لازم ترجّعو."
+      }
+    },
+    {
+      "id": "learn-v1-28",
+      "day": 28,
+      "topic": "proof",
+      "lesson": {
+        "fr": "Les justificatifs aident à documenter l’activité économique.",
+        "ar-TN": "الوثائق تعاونك تثبت نشاطك حتى كان تبيع بالكاش."
+      },
+      "question": {
+        "fr": "Quel élément peut appuyer une vente réalisée en espèces ?",
+        "ar-TN": "شنوة ينجم يدعم بيعة بالكاش؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Un chiffre inventé après coup",
+          "ar-TN": "رقم مخترع من بعد"
+        },
+        {
+          "id": "b",
+          "fr": "Le nombre d’abonnés sur un réseau social",
+          "ar-TN": "عدد المتابعين على مواقع التواصل"
+        },
+        {
+          "id": "c",
+          "fr": "Un reçu daté ou un relevé de livraison correspondant",
+          "ar-TN": "وصل بالتاريخ ولا كشف توصيل مطابق"
+        }
+      ],
+      "correct_option_id": "c",
+      "explanation": {
+        "fr": "Les justificatifs aident à documenter l’activité économique. Réponse : Un reçu daté ou un relevé de livraison correspondant.",
+        "ar-TN": "الوثائق تعاونك تثبت نشاطك حتى كان تبيع بالكاش. الإجابة: وصل بالتاريخ ولا كشف توصيل مطابق."
+      }
+    },
+    {
+      "id": "learn-v1-29",
+      "day": 29,
+      "topic": "consent",
+      "lesson": {
+        "fr": "Avant de partager des données financières, vérifie le destinataire et le but.",
+        "ar-TN": "قبل ما تشارك تاريخك المالي اعرف مع شكون وعلاش."
+      },
+      "question": {
+        "fr": "Une institution demande ton historique. Que vérifier avant d’accepter ?",
+        "ar-TN": "مؤسسة طلبت تاريخك المالي. شنوة تتثبّت قبل الموافقة؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Seulement le nom de son propre compte",
+          "ar-TN": "كان اسم حسابك"
+        },
+        {
+          "id": "b",
+          "fr": "Qui le recevra, pourquoi et quelles données seront partagées",
+          "ar-TN": "شكون يستقبلو وعلاش وشنوة المعلومات"
+        },
+        {
+          "id": "c",
+          "fr": "Seulement la couleur du bouton",
+          "ar-TN": "كان لون الزر"
+        }
+      ],
+      "correct_option_id": "b",
+      "explanation": {
+        "fr": "Avant de partager des données financières, vérifie le destinataire et le but. Réponse : Qui le recevra, pourquoi et quelles données seront partagées.",
+        "ar-TN": "قبل ما تشارك تاريخك المالي اعرف مع شكون وعلاش. الإجابة: شكون يستقبلو وعلاش وشنوة المعلومات."
+      }
+    },
+    {
+      "id": "learn-v1-30",
+      "day": 30,
+      "topic": "review",
+      "lesson": {
+        "fr": "Un outil numérique peut se tromper : vérifie les informations extraites.",
+        "ar-TN": "التطبيق ينجم يغلط. تثبّت من المعلومات قبل التأكيد."
+      },
+      "question": {
+        "fr": "L’application lit 900 DT alors que ton reçu indique 90 DT. Que faire ?",
+        "ar-TN": "التطبيق قرا 900 دينار والوصل فيه 90. شنوة تعمل؟"
+      },
+      "options": [
+        {
+          "id": "a",
+          "fr": "Corriger à 90 DT avant confirmation",
+          "ar-TN": "تصلّح لـ90 قبل التأكيد"
+        },
+        {
+          "id": "b",
+          "fr": "Confirmer 900 DT sans vérifier",
+          "ar-TN": "تأكّد 900 بلا تثبّت"
+        },
+        {
+          "id": "c",
+          "fr": "Ajouter une seconde opération de 90 DT",
+          "ar-TN": "تزيد عملية ثانية بـ90 دينار"
+        }
+      ],
+      "correct_option_id": "a",
+      "explanation": {
+        "fr": "Un outil numérique peut se tromper : vérifie les informations extraites. Réponse : Corriger à 90 DT avant confirmation.",
+        "ar-TN": "التطبيق ينجم يغلط. تثبّت من المعلومات قبل التأكيد. الإجابة: تصلّح لـ90 قبل التأكيد."
+      }
+    }
+  ]
+}

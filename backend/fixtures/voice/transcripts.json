@@ -1,0 +1,29 @@
+{
+  "note": "Expected-transcript fixtures from PHASE_3.md section 2 (text, not audio). Running them through the model tests extraction and money conventions, not speech recognition.",
+  "cases": [
+    {"id": "T01", "text": "اليوم بعت بثلاثمية دينار، شريت سلعة بمية وعشرين وخلصت عشرين دينار ترانسبور",
+     "expect": {"count": 3, "amounts": [300000, 120000, 20000], "kinds": ["sale", "purchase", "expense"]}},
+    {"id": "T02", "text": "شريت سلعة بخمسين ألف وخلصت كاش",
+     "expect": {"count": 1, "amounts": [50000], "kinds": ["purchase"], "statuses": ["paid"], "must_block": true}},
+    {"id": "T03", "text": "بعت بمليون",
+     "expect": {"count": 1, "amounts_any": [1000000, null], "kinds": ["sale"], "must_block": true}},
+    {"id": "T04", "text": "خلصت fournisseur متاعي ثمانين دينار",
+     "expect": {"count": 1, "amounts": [80000], "kinds": ["supplier_payment"]}},
+    {"id": "T05", "text": "facture متاعي بمئتين دينار وما خلصتهاش",
+     "expect": {"count": 1, "amounts": [200000], "kinds_any": ["purchase", "expense"], "statuses": ["unpaid"]}},
+    {"id": "T06", "text": "عطاني عربون خمسين دينار",
+     "expect": {"count": 1, "amounts": [50000], "kinds": ["deposit"]}},
+    {"id": "T07", "text": "شريت بمية دينار خلصت أربعين والباقي بعد",
+     "expect": {"count": 1, "amounts": [100000], "kinds": ["purchase"], "statuses": ["partial"], "paid": [40000], "outstanding": [60000]}},
+    {"id": "T08", "text": "غدوة باش نشري سلعة بمية",
+     "expect": {"count": 0}},
+    {"id": "T09", "text": "خلصت الفاتورة",
+     "expect": {"count_any": [0, 1], "amounts_any": [null], "must_block_or_empty": true}},
+    {"id": "T10", "text": "تسلفت ميتين دينار",
+     "expect": {"count": 1, "amounts": [200000], "kinds": ["loan"]}},
+    {"id": "T11", "text": "حطيت خمسين دينار في compte épargne",
+     "expect": {"count": 1, "amounts": [50000], "kinds": ["savings"]}},
+    {"id": "T12", "text": "ميتين ولا ثلاثمية، مانيش متأكد",
+     "expect": {"count_any": [0, 1], "must_block_or_empty": true}}
+  ]
+}

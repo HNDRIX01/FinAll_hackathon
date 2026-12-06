@@ -76,6 +76,50 @@ def resolve_issuer(result: ExtractionResult, registry: list[dict], doc_sha: str)
     return IssuerInfo(False, False, f"document:{doc_sha[:16]}", None, None)
 
 
+def _partial_payment_row(result: ExtractionResult, total: int | None, reference: str, line_items: list[dict],
+                         issuer: IssuerInfo | None, tnd_doc: bool, amount, today: date) -> dict | None:
+    """Payment row for an invoice that states a partial payment (D41), or None when the paid amount cannot be
+    established. Sources, in order: the stated paid amount, the document's payment lines, total minus the stated
+    balance. Everything is parsed deterministically; the model's numbers are only cross-checked."""
+    if total is None or total <= 0:
+        return None
+    errs: list = []
+    warns: list = []
+    paid = None
+    if result.amount_paid_text or result.amount_paid_millimes is not None:
+        paid = amount(result.amount_paid_text, result.amount_paid_millimes, "amount_millimes", errs, warns)
+    if paid is None:
+        lines = [li for li in line_items if li["kind"] == "payment" and not li["errors"] and li["amount_millimes"]]
+        if lines:
+            paid = sum(li["amount_millimes"] for li in lines)
+            warns.append({"field": "amount_millimes", "code": "paid_from_lines",
+                          "message": "Amount paid taken from the payment line(s) on the document; confirm during review"})
+    balance = None
+    if result.balance_due_text:
+        try:
+            balance, _ = parse_document_amount(result.balance_due_text, tnd_document=tnd_doc)
+        except AmountParseError:
+            balance = None
+    if paid is None and balance is not None and 0 < balance < total:
+        paid = total - balance
+        warns.append({"field": "amount_millimes", "code": "paid_from_balance",
+                      "message": "Amount paid worked out as the total minus the stated balance; confirm during review"})
+    if paid is None or not 0 < paid < total:
+        return None
+    if balance is not None and paid + balance != total:
+        warns.append({"field": "amount_millimes", "code": "balance_mismatch",
+                      "message": f"Paid {paid} + remaining {balance} millimes does not equal the total {total}"})
+    errs = [e for e in errs if e["field"] != "amount_millimes"]
+    paid_date = _iso(result.payment_date, "paid_date", errs, today, required=True)
+    return {"record_type": "document_payment", "raw": {"source": "extraction_header", "partial": True},
+            "errors": errs, "warnings": warns,
+            "normalized": {"invoice_reference": reference,
+                           "payment_ref": result.payment_reference or f"{reference}-PAYMENT",
+                           "paid_date": paid_date, "amount_millimes": paid,
+                           "namespace": issuer.namespace if issuer else None,
+                           "missing_noncritical": [] if result.payment_reference else ["payment_reference"]}}
+
+
 def plan_document(result: ExtractionResult, *, registry: list[dict], doc_sha: str, today: date,
                   merchant_refs: list[str]) -> DocumentPlan:
     warnings = list(result.warnings)
@@ -211,13 +255,21 @@ def plan_document(result: ExtractionResult, *, registry: list[dict], doc_sha: st
                                         "paid_date": paid_date, "amount_millimes": total,
                                         "namespace": issuer.namespace if issuer else None,
                                         "missing_noncritical": [] if result.payment_reference else ["payment_reference"]}})
-        elif result.payment_status in ("partial", "unknown", None):
+        elif result.payment_status == "partial":
+            row = _partial_payment_row(result, total, reference, line_items, issuer, tnd_doc, amount, today)
+            if row is not None:
+                rows.append(row)
+            else:
+                warnings.append("Invoice marked partly paid, but the amount paid could not be read: enter it during "
+                                "review. Until then it is recorded as an obligation only")
+        elif result.payment_status in ("unknown", None):
             warnings.append("Invoice payment not explicitly stated: recorded as an obligation only "
                             "(an invoice is not proof of payment)")
     else:  # receipt: proof of a paid expense
         rows.append({"record_type": "document_expense", "raw": {"source": "extraction_header"},
                      "errors": head_errs, "warnings": head_warns,
                      "normalized": {"reference": reference, "date": doc_date, "amount_millimes": total,
+                                    "issuer_name": result.issuer_name,
                                     "description": (result.lines[0].description if result.lines else "Receipt") or "Receipt",
                                     "namespace": issuer.namespace if issuer else None,
                                     "missing_noncritical": missing_noncritical}})

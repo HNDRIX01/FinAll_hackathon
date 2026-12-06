@@ -76,6 +76,12 @@ def gemini_wire_schema() -> dict:
     structure, types, enums and additionalProperties=false; the full constraints are
     still enforced afterwards by strict Pydantic validation of the response."""
 
+    return wire_schema(ExtractionResult)
+
+
+def wire_schema(model) -> dict:
+    """Structure, types and enums of a Pydantic model without value constraints (see gemini_wire_schema)."""
+
     def strip(node):
         if isinstance(node, dict):
             return {k: strip(v) for k, v in node.items() if k not in _WIRE_SCHEMA_DROP}
@@ -83,7 +89,7 @@ def gemini_wire_schema() -> dict:
             return [strip(v) for v in node]
         return node
 
-    return strip(ExtractionResult.model_json_schema())
+    return strip(model.model_json_schema())
 
 
 class GeminiExtractor:

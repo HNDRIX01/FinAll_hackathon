@@ -1,10 +1,15 @@
 "use client";
 
+// Detailed records: the technical Phase 1 view (state, source, tier, confidence and provenance of every
+// canonical record). A deliberate secondary page for the owner and advisers; the everyday view is History.
+// /merchant/transactions#<id> preselects a record (linked from a History record's "Technical details").
+
 import { useState } from "react";
 import { Shell } from "@/components/Shell";
 import { Badge, Button, Card, ConfidenceBadge, ErrorBox, Field, Notice, StateBadge, inputCls, useApi } from "@/components/ui";
 import { api, type EventOut } from "@/lib/api";
 import { TIER_LABELS, tnd } from "@/lib/format";
+import { useHashNumber } from "@/lib/records";
 
 const PAGE = 50;
 const KINDS = ["sale", "refund", "fee", "payment", "purchase_invoice", "transfer"];
@@ -57,7 +62,9 @@ function History() {
   const [filters, setFilters] = useState({ state: "", kind: "", source_kind: "", from: "", to: "" });
   const [applied, setApplied] = useState(filters);
   const [offset, setOffset] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [picked, setSelected] = useState<number | null>(null);
+  const fromHash = useHashNumber();
+  const selected = picked ?? fromHash ?? null;
   const qs = new URLSearchParams(Object.entries(applied).filter(([, v]) => v));
   qs.set("limit", String(PAGE));
   qs.set("offset", String(offset));
@@ -181,8 +188,8 @@ function DemoPayments() {
             <Badge tone={p.status === "settled" ? "green" : p.status === "pending" ? "amber" : "red"}>{p.status}</Badge>
             {p.status === "pending" && (
               <>
-                <button className="text-blue-700 underline" onClick={() => callback(p, "settled")}>callback: settled</button>
-                <button className="text-red-700 underline" onClick={() => callback(p, "failed")}>callback: failed</button>
+                <button className="inline-flex min-h-6 min-w-6 items-center justify-center px-1 font-semibold text-blue-700 underline" onClick={() => callback(p, "settled")}>callback: settled</button>
+                <button className="inline-flex min-h-6 items-center px-1 font-semibold text-red-700 underline" onClick={() => callback(p, "failed")}>callback: failed</button>
               </>
             )}
           </li>
@@ -192,53 +199,17 @@ function DemoPayments() {
   );
 }
 
-function ManualEntry() {
-  const [form, setForm] = useState({ date: "", kind: "sale", amount: "", description: "" });
-  const [msg, setMsg] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  async function save() {
-    setErr(null);
-    setMsg(null);
-    try {
-      const amount = toMillimes(form.amount);
-      if (!form.date) throw new Error("Choose a date");
-      if (!Number.isFinite(amount) || amount <= 0) throw new Error("Enter a positive TND amount");
-      await api("/ledger/entries", { method: "POST", json: { entry_date: form.date, kind: form.kind, amount_millimes: amount, description: form.description, idempotency_key: `ui-${crypto.randomUUID()}` } });
-      setMsg("Saved as a self-reported entry (30% source confidence, not verified).");
-      setForm({ ...form, amount: "", description: "" });
-    } catch (e) {
-      setErr((e as Error).message);
-    }
-  }
-  return (
-    <Card title="Manual ledger entry (self-reported)">
-      <div className="flex flex-wrap items-end gap-2">
-        <Field label="Date"><input type="date" className={inputCls} value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></Field>
-        <Field label="Kind">
-          <select className={inputCls} value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
-            <option value="sale">cash sale</option><option value="expense">cash expense</option>
-          </select>
-        </Field>
-        <Field label="Amount (TND)"><input className={`${inputCls} w-24`} value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></Field>
-        <Field label="Description"><input className={`${inputCls} w-48`} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
-        <Button onClick={save}>Add entry</Button>
-      </div>
-      {msg && <p className="mt-2 text-sm text-emerald-700">{msg}</p>}
-      <ErrorBox error={err} />
-    </Card>
-  );
-}
-
 export default function TransactionsPage() {
   return (
-    <Shell role="merchant" active="/merchant/profile">
+    <Shell role="merchant" active="/merchant/profile" back={{ href: "/merchant/records", label: "History" }}
+      title="Detailed records" intro="The technical view of every record: its state, sources and confidence. For everyday use, open History.">
       {() => (
         <div className="flex flex-col gap-4">
           <History />
-          <div className="grid gap-4 lg:grid-cols-2">
-            <DemoPayments />
-            <ManualEntry />
-          </div>
+          <details className="rounded-2xl border border-line bg-paper p-4">
+            <summary className="min-h-8 font-bold text-navy">Demo tools: simulated app payments</summary>
+            <div className="mt-3"><DemoPayments /></div>
+          </details>
         </div>
       )}
     </Shell>

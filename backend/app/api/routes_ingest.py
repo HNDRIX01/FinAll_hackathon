@@ -182,6 +182,23 @@ def confirm_import(batch_id: int, body: ConfirmIn, actor: Actor = Depends(requir
     return batch_out(batch)
 
 
+class PaymentStatusIn(InModel):
+    status: Literal["paid", "partial", "unpaid"]
+    paid_date: date | None = None
+    amount_millimes: int | None = Field(None, gt=0, le=100_000_000)
+
+
+@router.put("/imports/{batch_id}/payment")
+def set_payment_status(batch_id: int, body: PaymentStatusIn, actor: Actor = Depends(require_merchant),
+                       db: Session = Depends(get_db)) -> dict:
+    batch = importer.get_batch_for_merchant(db, actor.merchant_id, batch_id)
+    importer.set_invoice_payment(db, actor_user_id=actor.id, batch=batch, status=body.status,
+                                 paid_date=body.paid_date.isoformat() if body.paid_date else None,
+                                 amount_millimes=body.amount_millimes)
+    db.commit()
+    return _batch_with_rows(db, batch, 0, 200)
+
+
 @router.post("/imports/{batch_id}/cancel")
 def cancel_import(batch_id: int, actor: Actor = Depends(require_merchant), db: Session = Depends(get_db)) -> dict:
     batch = importer.get_batch_for_merchant(db, actor.merchant_id, batch_id)

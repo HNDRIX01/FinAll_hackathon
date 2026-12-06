@@ -23,7 +23,7 @@ from app.services.evidence.posting import (
 ACTIONS = {"keep_existing", "accept_incoming", "exclude", "accept", "dismiss"}
 MERCHANT_ACTIONS = {"keep_existing", "exclude", "dismiss"}
 DISMISSABLE = {"DUPLICATE_DOCUMENT", "REVENUE_SPIKE", "SPLIT_NATIVE_TRANSACTIONS", "DUPLICATE_EXTERNAL_REFERENCE",
-               "INVALID_DATE", "INCONSISTENT_MERCHANT_IDENTITY"}
+               "INVALID_DATE", "INCONSISTENT_MERCHANT_IDENTITY", "MERCHANT_CORRECTION_REQUEST"}
 CONFLICT_RULES = {"CONFLICTING_AMOUNTS", "IMPOSSIBLE_STATUS_TRANSITION"}
 
 

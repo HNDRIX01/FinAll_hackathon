@@ -21,6 +21,7 @@ function Controls() {
   const [from, setFrom] = useState("INC-DEMO-CUSTOMER");
   const [refundId, setRefundId] = useState("");
   const [refundAmount, setRefundAmount] = useState("25");
+  const [learnEmail, setLearnEmail] = useState("merchant.a@demo.inclusion.test");
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const uid = userId ?? st.data?.users[0]?.user_id ?? null;
@@ -69,6 +70,13 @@ function Controls() {
             <Button disabled={!uid} onClick={() => run("Topped up", () => postIdem("/admin/demo/scenario/top-up", { user_id: uid, amount_millimes: millimes(amount) }))}>Top up</Button>
           </div>
         </Card>
+        <Card title="Learning challenge (demo shortcut)">
+          <div className="flex flex-wrap items-end gap-2">
+            <Field label="User email"><input className={`${inputCls} w-64`} value={learnEmail} onChange={(e) => setLearnEmail(e.target.value)} /></Field>
+            <Button onClick={() => run("Learning progress", () => api("/admin/demo/learning-progress", { method: "POST", json: { email: learnEmail, days: 29 } }))}>Set to 29 of 30 days</Button>
+          </div>
+          <p className="mt-2 text-xs text-slate-500">Fills earlier days (labelled demo-seeded) so the user can answer day 30 in the app and receive the one-time 5 DT simulated reward. Demo mode only; it cannot credit day 30.</p>
+        </Card>
         <Card title="Shop refund">
           <div className="flex flex-wrap items-end gap-2">
             <Field label="Transfer id" hint="Receipt no. shown on the user's receipt"><input className={`${inputCls} w-24`} value={refundId} onChange={(e) => setRefundId(e.target.value.replace(/\D/g, ""))} /></Field>
@@ -82,5 +90,5 @@ function Controls() {
 }
 
 export default function DemoPage() {
-  return <Shell role="demo_admin" active="/demo">{() => <Controls />}</Shell>;
+  return <Shell role="demo_admin" active="/demo" title="Demo controls" intro="Move the demo clock and play scenarios. Simulated only.">{() => <Controls />}</Shell>;
 }

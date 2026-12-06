@@ -1,46 +1,255 @@
 @import "tailwindcss";
 
-/* Light theme only in Phase 1 (chart palette validated against the white surface). */
-:root {
-  color-scheme: light;
-  --background: #f8fafc;
-  --foreground: #0f172a;
+/* Inclusion design tokens (see DESIGN.md). Atkinson Hyperlegible Next is self-hosted (offline-friendly). */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-next-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-next-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+:root {
+  color-scheme: light;
+  /* The four brand tokens (fixed by the redesign brief). */
+  --color-navy: #384b70;
+  --color-slate-teal: #507687;
+  --color-ivory: #fcfaee;
+  --color-crimson: #b8001f;
+  /* Derived roles. */
+  --color-ink: #2a3550;          /* body text on ivory (11:1) */
+  --color-ink-muted: #5b6680;    /* secondary text on ivory (5.6:1) */
+  --color-paper: #fffef8;        /* raised surfaces on the ivory canvas */
+  --color-line: #e3dfcc;         /* hairlines and dividers */
+  --color-teal-ink: #3a5b6a;     /* teal used as small text (6.4:1 on ivory) */
+  --color-crimson-hover: #9a0019;
+  --background: var(--color-ivory);
+  --foreground: var(--color-ink);
+}
+
+/* Tailwind's stock scales are remapped onto the brand so every existing page (analyst, partner, sponsor,
+   operator, reviewer) inherits the identity without per-file rewrites:
+   slate -> navy-tinted neutrals, emerald -> slate-teal, blue -> navy, amber -> ochre (warning),
+   red -> brick (errors; kept distinct from the crimson action colour), violet -> plum (verification). */
+@theme {
+  --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+
+  --color-navy: #384b70;
+  --color-slate-teal: #507687;
+  --color-ivory: #fcfaee;
+  --color-crimson: #b8001f;
+  --color-crimson-hover: #9a0019;
+  --color-ink: #2a3550;
+  --color-ink-muted: #5b6680;
+  --color-paper: #fffef8;
+  --color-line: #e3dfcc;
+  --color-teal-ink: #3a5b6a;
+
+  --color-slate-50: #f6f4e8;
+  --color-slate-100: #eeebdc;
+  --color-slate-200: #e3dfcc;
+  --color-slate-300: #c9c6b5;
+  --color-slate-400: #979cab;
+  --color-slate-500: #5b6680;
+  --color-slate-600: #4f5a75;
+  --color-slate-700: #424e6b;
+  --color-slate-800: #36425f;
+  --color-slate-900: #2a3550;
+  --color-slate-950: #1d2639;
+
+  --color-emerald-50: #edf3f4;
+  --color-emerald-100: #dbe7ea;
+  --color-emerald-200: #bcd2d8;
+  --color-emerald-300: #93b3bd;
+  --color-emerald-400: #6d94a2;
+  --color-emerald-500: #507687;
+  --color-emerald-600: #46697a;
+  --color-emerald-700: #3d5c6b;
+  --color-emerald-800: #34505e;
+  --color-emerald-900: #2b4350;
+
+  --color-blue-50: #eef1f7;
+  --color-blue-100: #dde3ef;
+  --color-blue-200: #c6cfe2;
+  --color-blue-500: #5a6e97;
+  --color-blue-600: #4a5d85;
+  --color-blue-700: #405279;
+  --color-blue-800: #384b70;
+
+  --color-amber-50: #fbf3dc;
+  --color-amber-100: #f6e7be;
+  --color-amber-200: #ecd49a;
+  --color-amber-300: #dfbd6c;
+  --color-amber-500: #b5841c;
+  --color-amber-700: #7c580d;
+  --color-amber-800: #6c4d0c;
+  --color-amber-900: #5a400a;
+
+  --color-red-50: #fbede9;
+  --color-red-100: #f6dbd5;
+  --color-red-200: #eec3ba;
+  --color-red-600: #a3281c;
+  --color-red-700: #902319;
+  --color-red-800: #7b1e15;
+
+  --color-violet-50: #f3eff7;
+  --color-violet-200: #d8cee6;
+  --color-violet-800: #4c3a72;
+
+  --color-success: #2e6a4c;
+  --color-success-soft: #e6f0e9;
+  --color-success-line: #b9d4c2;
+}
+
+html {
+  background: var(--background);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: rgba(56, 75, 112, 0.12);
+}
+
+a,
+button,
+summary,
+label,
+[role="tab"] {
+  touch-action: manipulation;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-feature-settings: "kern";
 }
 
-/* Tailwind 4 preflight removes the pointer cursor from buttons and strips the native
-   "Choose file" button down to plain text. Restore clear affordances. */
+::selection {
+  background: #c9d6e9;
+  color: var(--color-ink);
+}
+
+/* Amounts: tabular numerals so columns of money line up. */
+.amount {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
 @layer base {
+  h1, h2, h3 {
+    color: var(--color-navy);
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  /* Tailwind 4 preflight removes the pointer cursor from buttons and strips the native "Choose file"
+     button down to plain text. Restore clear affordances. */
   button:not(:disabled),
   [role="button"],
   summary,
   select,
   input[type="checkbox"],
+  input[type="radio"],
   input[type="file"] {
     cursor: pointer;
   }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-navy);
+    width: 1.125rem;
+    height: 1.125rem;
+  }
   input[type="file"]::file-selector-button {
     margin-inline-end: 0.75rem;
-    border: 1px solid #94a3b8;
-    border-radius: 0.25rem;
-    background-color: #ffffff;
-    padding: 0.375rem 0.75rem;
-    font-weight: 500;
-    color: #0f172a;
+    border: 1px solid var(--color-slate-teal);
+    border-radius: 0.5rem;
+    background-color: var(--color-paper);
+    padding: 0.45rem 0.85rem;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-navy);
     cursor: pointer;
   }
   input[type="file"]::file-selector-button:hover {
-    background-color: #f1f5f9;
+    background-color: #edf3f4;
   }
+  input::placeholder,
+  textarea::placeholder {
+    color: #6b7590;
+    opacity: 1;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  /* Disclosure toggles keep a 24px minimum target (WCAG 2.2 target size). */
+  summary {
+    padding-block: 0.25rem;
+  }
+  /* Grid cells may shrink below their content's min-content width; wide tables scroll inside their own wrapper
+     instead of pushing the whole page sideways on phones. */
+  .grid > * {
+    min-width: 0;
+  }
+}
+
+/* Scrollbars on lists that scroll inside the page. */
+* {
+  scrollbar-color: #c9c6b5 transparent;
+  scrollbar-width: thin;
+}
+
+/* The perforated edge that joins the wallet slab to its next-step stub. */
+.perforation {
+  background-image: radial-gradient(circle at 7px 0, var(--color-ivory) 6px, transparent 6.5px);
+  background-size: 18px 14px;
+  background-repeat: repeat-x;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes settle-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.settle-in {
+  animation: settle-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Phase 3 flows in Tunisian Arabic (D47): Atkinson Hyperlegible has no Arabic glyphs, so Arabic text uses the
+   system Arabic faces with more line height; amounts stay left-to-right so digits and "DT" read correctly. */
+[lang="ar-TN"] {
+  font-family: "Segoe UI", "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+  line-height: 1.7;
+}
+[lang="ar-TN"] .amount,
+[lang="ar-TN"] [data-amount] {
+  direction: ltr;
+  unicode-bidi: isolate;
 }

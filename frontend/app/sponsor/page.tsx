@@ -102,5 +102,5 @@ function Campaigns() {
 }
 
 export default function SponsorPage() {
-  return <Shell role="sponsor" active="/sponsor">{() => <Campaigns />}</Shell>;
+  return <Shell role="sponsor" active="/sponsor" title="Campaigns" intro="Your campaign budgets and aggregate results. No individual data.">{() => <Campaigns />}</Shell>;
 }

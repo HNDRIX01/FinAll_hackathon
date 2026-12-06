@@ -10,11 +10,14 @@ from app.api import (
     routes_access,
     routes_admin,
     routes_auth,
+    routes_history,
     routes_ingest,
+    routes_learn,
     routes_missions,
     routes_passports,
     routes_records,
     routes_savings,
+    routes_voice,
     routes_wallet,
 )
 from app.core.config import get_settings
@@ -47,9 +50,12 @@ API = "/api/v1"
 app.include_router(routes_auth.router, prefix=API, tags=["auth"])
 app.include_router(routes_ingest.router, prefix=API, tags=["ingestion"])
 app.include_router(routes_records.router, prefix=API, tags=["records"])
+app.include_router(routes_history.router, prefix=API, tags=["history"])
 app.include_router(routes_passports.router, prefix=API, tags=["passports"])
 app.include_router(routes_wallet.router, prefix=API, tags=["wallet"])
 app.include_router(routes_savings.router, prefix=API, tags=["savings"])
 app.include_router(routes_missions.router, prefix=API, tags=["missions"])
+app.include_router(routes_learn.router, prefix=API, tags=["learn"])
+app.include_router(routes_voice.router, prefix=API, tags=["voice"])
 app.include_router(routes_access.router, prefix=API, tags=["access"])
 app.include_router(routes_admin.router, prefix=API, tags=["admin"])

@@ -161,5 +161,5 @@ function Workspace() {
 }
 
 export default function AnalystPage() {
-  return <Shell role="analyst" active="/analyst">{() => <Workspace />}</Shell>;
+  return <Shell role="analyst" active="/analyst" title="Analyst workspace" intro="Open a purpose-bound case to see one applicant's detailed assessment. Every access is recorded.">{() => <Workspace />}</Shell>;
 }

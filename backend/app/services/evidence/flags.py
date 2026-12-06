@@ -20,6 +20,7 @@ RULES: dict[str, dict] = {
     "SPLIT_NATIVE_TRANSACTIONS": {"severity": "low", "title": "Several small app payments from one counterparty in a day"},
     "CONFLICTING_AMOUNTS": {"severity": "high", "title": "Sources disagree on amount/date"},
     "OVER_ALLOCATED_OBLIGATION": {"severity": "medium", "title": "Payments exceed invoice amount"},
+    "MERCHANT_CORRECTION_REQUEST": {"severity": "low", "title": "Correction requested by the user"},
 }
 BLOCKING_SEVERITIES = {"high", "blocking"}
 

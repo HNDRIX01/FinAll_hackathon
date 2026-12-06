@@ -98,6 +98,26 @@ export async function openReport(path: string) {
   window.open(url, "_blank", "noopener");
 }
 
+/** Open the owner's original uploaded file (authenticated) in a new tab. The tab is opened first, inside the
+ *  click, so browsers do not block it; the file is fetched with the bearer token and shown as a blob. */
+export async function openDocument(documentId: number, filename: string) {
+  const tab = window.open("", "_blank");
+  const token = getToken();
+  const res = await fetch(`${API_BASE}/documents/${documentId}/file`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!res.ok) {
+    tab?.close();
+    throw await parseError(res);
+  }
+  const url = URL.createObjectURL(await res.blob());
+  if (tab) tab.location.href = url;
+  else {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+  }
+}
+
 export function downloadJson(name: string, data: unknown) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
   const a = document.createElement("a");
@@ -196,6 +216,7 @@ export type ImportBatch = {
   simulated: boolean;
   duplicate_of_batch_id: number | null;
   created_at: string;
+  confirmed_at?: string | null;
   rows?: ImportRow[];
   rows_total?: number;
 };

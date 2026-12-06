@@ -66,7 +66,9 @@ function RowEditor({ batch, row, onSaved }: { batch: ImportBatch; row: ImportRow
   );
 }
 
-export function ImportReview({ batchId, onDone }: { batchId: number; onDone?: () => void }) {
+/** Technical line-by-line view. `embedded` hides its own confirm/cancel: the everyday review page (D36) owns
+ *  those actions and shows this only behind "Technical view" for line edits. */
+export function ImportReview({ batchId, onDone, embedded = false }: { batchId: number; onDone?: () => void; embedded?: boolean }) {
   const [batch, setBatch] = useState<ImportBatch | null>(null);
   const [onlyProblems, setOnlyProblems] = useState(false);
   const [reviewed, setReviewed] = useState(false);
@@ -163,7 +165,7 @@ export function ImportReview({ batchId, onDone }: { batchId: number; onDone?: ()
           </table>
           {(batch.rows_total ?? 0) > (batch.rows?.length ?? 0) && <p className="p-1 text-xs text-slate-500">Showing {batch.rows?.length} of {batch.rows_total} rows.</p>}
         </div>
-        {editable && (
+        {editable && !embedded && (
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} />I reviewed these values{isDoc ? " against the original document (required)" : ""}</label>
             <Button disabled={busy || (isDoc && !reviewed)} onClick={() => act(`/imports/${batch.id}/confirm`, { reviewed })}>Confirm import</Button>
