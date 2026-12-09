@@ -1,6 +1,67 @@
-# Inclusion (working name, formerly BASMA | بصمة)
+# Inclusion
 
-**Recover the past. Recognize the present. Build the future.**
+**Financial inclusion built on the economic activity people already have.**
+
+Inclusion is a FinALL hackathon prototype for Tunisia. It recovers a person's existing financial history, rewards healthy digital habits, and removes language and literacy barriers.
+
+> **Prototype.** Everything runs on synthetic data. The wallet, payments, partners, sponsors and rewards are simulated: no real money moves, Inclusion is not a bank, wallet provider or lender, and no partnership is signed. The score and confidence levels have not been validated against real repayment outcomes. Tunisian speech recognition has not yet been evaluated with native speakers. [PROGRESS.md](PROGRESS.md) records what was actually verified.
+
+## Why
+
+In Tunisia, 37.8% of adults have an account at a financial institution or with a mobile-money provider (World Bank, Global Findex 2025, 2024 survey). More than 80% of online transactions are paid cash on delivery (U.S. International Trade Administration, citing Tunisia's Ministry of Communication Technologies). Many merchants, artisans and farmers are economically active but financially invisible.
+
+Their activity still leaves evidence: supplier invoices, courier settlement statements, cash notebooks. That evidence is scattered, unstructured and outside conventional assessment. Inclusion starts from it, instead of asking people to build a financial history from zero.
+
+## What it does
+
+### Recover: rebuild a financial history
+- Upload a photo or PDF of an invoice, a receipt or a handwritten cash notebook, or a courier or supplier export (CSV/XLSX). Partner connectors also exist, simulated, and need the user's scoped, time-limited consent.
+- Gemini reads each document into a strict schema. The backend then re-checks every amount (in integer millimes), total, date and duplicate. The merchant reviews the result before anything is saved.
+- Every record keeps its source and an evidence-confidence level, from 100 (a settled in-app payment) down to 30 (self-reported). Copies never add records, and conflicting amounts are quarantined for review.
+- Authorized analysts see a complementary score built on financial capacity, payment reliability, income sustainability and business continuity. A partner institution sees the detailed report only after the user grants consent.
+
+### Grow: everyday finance with incentives (simulated)
+- A deliberately simple wallet: pay, receive and save, with a plain-language history.
+- Missions reward healthy habits, such as paying for groceries digitally on 5 different days or receiving a first digital sale.
+- Savings journeys add milestone bonuses at 1, 3, 6 and 12 months (2 + 5 + 8 + 15 DT). Saving 100 DT a month for a year gives 1,200 DT saved plus 30 DT in bonuses, paid from sponsor campaigns with capped budgets.
+- Rewards are paid once, through an idempotent ledger, and never change the financial score.
+
+### Empower: tools that adapt to the user
+- **Voice accounting in Tunisian Arabic or French.** Saying «اليوم بعت بثلاثمية دينار وشريت سلعة بمية وعشرين» ("today I sold for 300 dinars and bought stock for 120") becomes two records to confirm: a 300 DT sale and a 120 DT purchase. Unclear amounts, dates or payment status must be answered before saving. Voice entries count as self-reported (30%) and never move money.
+- **A 30-day money challenge.** One short bilingual lesson and question a day, 10 points per day, badges at 7, 14 and 21 days, and a one-time 5 DT simulated reward after 30 distinct days. Learning never affects the score.
+
+## How it is built
+
+- **AI reads, deterministic code decides.** Gemini extracts structured data from documents and voice notes. Tested backend code computes money, classifies and reconciles records, calculates the score and decides reward eligibility. No model approves financing or moves money.
+- **Nothing is saved without the user's confirmation.**
+- **Four separate things.** The financial score, evidence confidence, points and cash rewards never feed each other.
+- **Simple by default, detailed on purpose.** The everyday app has five destinations: Home, Pay, Save, Missions and History. The full analytical dashboard is reserved for authorized analysts, with purpose-bound, audited access. The backend checks role, ownership, purpose and consent on every endpoint.
+
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 16, React, Tailwind CSS 4. The voice and learning pages are in French and Tunisian Arabic (right to left) |
+| Backend | FastAPI, Pydantic, SQLAlchemy 2, Alembic |
+| Data | SQLite for the demo (a PostgreSQL configuration is documented but untested) |
+| AI | Gemini 3.5 Flash-Lite through `google-genai`, with JSON-schema structured output |
+| Quality | 142 automated backend tests (pytest), ruff, TypeScript and ESLint checks |
+
+## Try it
+
+Follow [Run locally](#run-locally-phase-1--phase-2--phase-3-synthetic-demo) below. All demo accounts use the password `demo1234`. Sign in as `merchant.a@demo.inclusion.test` to see Boutique Yasmine, a synthetic online merchant. Without a Gemini API key the app still runs: an offline mock reader replays recorded answers for the bundled test documents.
+
+## Learn more
+
+- [Pitch deck (PDF)](docs/pitch/Inclusion_Pitch.pdf) and its [spoken script](docs/pitch/Inclusion_Pitch_Script.md)
+- [How documents are read](docs/Inclusion_Document_Reading_Explained.pdf): the import pipeline, step by step
+- [How the score and evidence confidence work](docs/Inclusion_Scoring_Explained.pdf), with a worked example
+- [PROGRESS.md](PROGRESS.md): what was verified, known gaps and the decision log
+- [DESIGN.md](DESIGN.md): the visual system
+
+---
+
+## Project details (for contributors)
+
+**Recover the past. Recognize the present. Build the future.** Inclusion is a working name; the product was first called BASMA (بصمة), and internal identifiers keep the old names.
 
 Inclusion is an independent, institution-agnostic, general financial inclusion app for Tunisia, built on three pillars:
 - **Recover** (Phase 1): rebuild a person's economic history from documents, partners and their own records.
@@ -24,7 +85,7 @@ The financial passport (assessment, evidence confidence, consent-based sharing) 
 | **Voice** | "احكي على نهارك / Enregistrer mon activité": record a short clip in Tunisian Arabic or French, review the extracted activities, confirm them into History as self-reported records (30%, never moves money) | Phase 3: built; dialect accuracy not yet validated |
 | **Financial Passport** | Existing history recovery, evidence confidence, complementary score, immutable snapshots and consent-based sharing | Phase 1 (preserved) |
 
-**Documents:** [docs/Inclusion_Scoring_Explained.pdf](docs/Inclusion_Scoring_Explained.pdf) explains how the score, evidence confidence and verified coverage work, with a worked example (current; rebuild with `python docs/build_scoring_explained_pdf.py`). [docs/Inclusion_Platform_Guide.pdf](docs/Inclusion_Platform_Guide.pdf) is the earlier Phase 1 platform guide (outdated figures, no Phase 2). New sessions start with [AGENTS.md](AGENTS.md) and the "Start here" section of [PROGRESS.md](PROGRESS.md). The visual system (colour tokens, type, components, rules) is in [DESIGN.md](DESIGN.md), and the product context for design work is in [PRODUCT.md](PRODUCT.md).
+**Documents:** [docs/Inclusion_Scoring_Explained.pdf](docs/Inclusion_Scoring_Explained.pdf) explains how the score, evidence confidence and verified coverage work, with a worked example (current; rebuild with `python docs/build_scoring_explained_pdf.py`). [docs/Inclusion_Document_Reading_Explained.pdf](docs/Inclusion_Document_Reading_Explained.pdf) walks through how uploaded documents are checked, read by Gemini, validated, reviewed, posted and given a confidence level (rebuild with `python docs/build_document_pipeline_pdf.py`). The FinALL pitch deck, its PDF and the spoken script are in [docs/pitch/](docs/pitch/). [docs/Inclusion_Platform_Guide.pdf](docs/Inclusion_Platform_Guide.pdf) is the earlier Phase 1 platform guide (outdated figures, no Phase 2). New sessions start with [AGENTS.md](AGENTS.md) and the "Start here" section of [PROGRESS.md](PROGRESS.md). The visual system (colour tokens, type, components, rules) is in [DESIGN.md](DESIGN.md), and the product context for design work is in [PRODUCT.md](PRODUCT.md).
 
 ### Mandatory UX and access principle (Phase 2)
 
